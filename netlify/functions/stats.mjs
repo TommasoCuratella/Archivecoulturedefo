@@ -8,6 +8,18 @@ const NAMES = { direct: "Direct / link without a source", internal: "Inside the 
   instagram: "Instagram", tiktok: "TikTok", "ig-bio": "Instagram · link in bio", "ig-story": "Instagram · story",
   "ig-post": "Instagram · post", "tiktok-bio": "TikTok · link in bio", facebook: "Facebook", ai: "AI assistants" };
 const name = (s) => NAMES[s] || s;
+// older or app-added tags: Instagram adds ?utm_source=ig to shared links, ChatGPT adds utm_source=chatgpt.com
+const norm = (s) => s === "ig" ? "instagram" : /^chatgpt/.test(s || "") ? "chatgpt" : s;
+NAMES.chatgpt = "ChatGPT";
+const cap = (w) => w.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+function pageName(p) {
+  if (p === "/") return "Home";
+  const parts = p.split("/").filter(Boolean);
+  const kinds = { archive: "Article", designers: "Designer", photographers: "Photographer", runways: "Runway", tapes: "Tapes" };
+  if (parts.length === 1) return cap(parts[0]);
+  const kind = kinds[parts[0]] || cap(parts[0]);
+  return kind + " · " + parts.slice(1).map(cap).join(" — ");
+}
 
 function askPassword(msg) {
   return new Response(msg || "Password required", { status: 401,
@@ -42,10 +54,17 @@ export default async (req) => {
     const { blobs } = await store.list({ prefix: day + "/" });
     perDay[day] = { views: 0, arrivals: 0 };
     for (const b of blobs) {
-      const [, src, camp, page] = b.key.split("/");
-      const p = decodeURIComponent(page || "/");
+      // key: day / source / campaign / page / id — the page itself may contain "/" once stored
+      const parts = b.key.split("/");
+      const src = norm(parts[1]), camp = parts[2];
+      let p = parts.slice(3, -1).join("/");
+      try { p = decodeURIComponent(p); } catch (e) {}
+      if (!p.startsWith("/")) p = "/" + p;
+      p = p.replace(/\/{2,}/g, "/"); if (p.length > 1) p = p.replace(/\/$/, "");
       views++; perDay[day].views++;
-      pages[p] = (pages[p] || 0) + 1;
+      const pg = pages[p] || (pages[p] = { views: 0, entries: 0, srcs: {} });
+      pg.views++;
+      if (src !== "internal") { pg.entries++; pg.srcs[src] = (pg.srcs[src] || 0) + 1; }
       if (src !== "internal") {
         arrivals++; perDay[day].arrivals++;
         sources[src] = (sources[src] || 0) + 1;
@@ -97,6 +116,9 @@ section{padding:30px 0;border-bottom:1px solid #eee}
 .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.num{text-align:right}.num i{font-style:normal;color:#8a8a8a;margin-left:6px}
 .bar{grid-column:1/3;height:3px;background:#f2f2f2;margin-top:6px}.bar b{display:block;height:100%;background:#000}
 footer{padding-top:18px;font-size:11px}
+.pt{width:100%;border-collapse:collapse}.pt th{font-weight:400;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#8a8a8a;text-align:left;padding:0 0 10px}
+.pt td{padding:10px 0;border-top:1px solid #eee;vertical-align:top}.pt td small{display:block;color:#8a8a8a;font-size:11px;word-break:break-all}.pt .n{text-align:right;padding-left:14px;white-space:nowrap}.pt .src{padding-left:32px}
+@media (max-width:700px){.pt th:nth-child(4),.pt td:nth-child(4),.pt th:nth-child(5),.pt td:nth-child(5){display:none}}
 @media (max-width:900px){.kpis{grid-template-columns:1fr 1fr}.kpi:nth-child(3){padding-left:0;border-left:0}.kpi:nth-child(n+3){border-top:1px solid #eee}.cols{grid-template-columns:1fr;gap:34px}.chart{height:150px}.chart .dl{visibility:hidden}.chart .col:nth-child(7n+1) .dl{visibility:visible}.chart .cn{display:none}}
 </style></head><body><main>
 <header><h1>* Archive Coulture — Stats</h1><nav class="range">${pick}</nav></header>
@@ -112,8 +134,15 @@ footer{padding-top:18px;font-size:11px}
 <section class="cols">
 <div><h2>Where people come from</h2>${bars(sources, arrivals, (k) => esc(name(k)))}</div>
 <div><h2>Stories, posts, bio</h2>${bars(campaigns, arrivals)}</div>
-<div><h2>Most viewed pages</h2>${bars(pages, views, (k) => '<a href="' + esc(k) + '">' + esc(k === "/" ? "/ (home)" : k) + "</a>")}</div>
+<div><h2>First page people open</h2>${bars(Object.fromEntries(Object.entries(pages).filter(([, v]) => v.entries).map(([k, v]) => [k, v.entries])), arrivals, (k) => esc(pageName(k)))}</div>
 </section>
+<section><h2>Pages, one by one</h2>
+<table class="pt"><tr><th>Page</th><th class="n">Views</th><th class="n">Opened first</th><th class="n">From inside</th><th class="src">Main source</th></tr>
+${Object.entries(pages).sort((a, b) => b[1].views - a[1].views).map(([k, v]) => {
+  const top = Object.entries(v.srcs).sort((a, b) => b[1] - a[1])[0];
+  return '<tr><td><a href="' + esc(k) + '">' + esc(pageName(k)) + '</a><small>' + esc(k) + '</small></td><td class="n">' + v.views + '</td><td class="n">' + v.entries + '</td><td class="n">' + (v.views - v.entries) + '</td><td class="src">' + (top ? esc(name(top[0])) : '<span class="muted">from inside the site</span>') + '</td></tr>';
+}).join("") || '<tr><td colspan="5" class="muted">Nothing yet.</td></tr>'}
+</table></section>
 <footer class="muted">Europe/Rome time · counted only on archivecoulture.com · no cookies, no personal data · “from outside” = arrivals, not clicks inside the site</footer>
 </main></body></html>`;
   return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
