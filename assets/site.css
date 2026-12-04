@@ -932,3 +932,19 @@ body:has(main.article:not(.about) > .art-meta) .foot { display: none; }
 @media (max-width: 959px) {
   .column .art-body, .slideshow .art-body { min-width: 0; }
 }
+
+/* ---------- articles with several presentations: choose which one the photographs show ---------- */
+.pres-nav { position: sticky; top: 0; z-index: 5; background: var(--bg, #fff); padding: 14px 0 12px; margin-top: -14px; }
+.pres-tabs { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; padding: 0; list-style: none; }
+.pres-tabs button { font: inherit; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); background: none; border: 0; padding: 4px 0; cursor: pointer; transition: color .2s ease; }
+.pres-tabs button[aria-selected="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+@media (hover: hover) { .pres-tabs button:hover { color: var(--ink); } }
+.pres-cap { margin: 8px 0 0; font-size: 11px; letter-spacing: .06em; color: var(--muted); }
+.pres-cap b { font-weight: 400; color: var(--ink); }
+.pres[hidden] { display: none; }
+@media (max-width: 959px) {
+  .pres-nav { position: static; padding: 0 var(--gut) 14px; margin: 0; }
+  .pres-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 18px; }
+  .pres-tabs::-webkit-scrollbar { display: none; }
+  .pres-tabs button { white-space: nowrap; }
+}
