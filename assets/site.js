@@ -782,3 +782,29 @@
     }
   } catch (e) {}
 })();
+
+/* ---------- articles with several presentations: the tabs above the photographs choose which one is shown ---------- */
+(function () {
+  const nav = document.querySelector("[data-pres-nav]");
+  if (!nav) return;
+  const tabs = [...nav.querySelectorAll("[data-pres]")], panes = [...document.querySelectorAll(".pres[id]")];
+  const cap = nav.querySelector(".pres-cap"), gal = nav.closest(".art-gallery");
+  const show = (id, jump) => {
+    const pane = panes.find((p) => p.id === id);
+    if (!pane) return;
+    panes.forEach((p) => { p.hidden = p !== pane; });
+    tabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.pres === id)));
+    if (cap) cap.innerHTML = pane.dataset.cap || "";
+    pane.querySelectorAll("img").forEach((im) => { im.loading = "eager"; });
+    const strip = pane.querySelector("[data-strip]"); if (strip) strip.scrollLeft = 0;
+    if (jump && gal) {
+      const y = gal.getBoundingClientRect().top + scrollY;
+      if (jump === "always" || scrollY > y) scrollTo({ top: y, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
+    if (jump && history.replaceState) history.replaceState(history.state, "", location.pathname + location.search + "#" + id);
+  };
+  tabs.forEach((t) => t.addEventListener("click", () => show(t.dataset.pres, true)));
+  document.querySelectorAll("[data-pres-go]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); show(a.dataset.presGo, "always"); }));
+  const first = location.hash.slice(1);
+  show(panes.some((p) => p.id === first) ? first : panes[0].id, false);
+})();
