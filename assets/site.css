@@ -169,7 +169,7 @@ button:active, .back:active { transform: scale(.97); }
 
 /* credits: grey capitals on the left, the name in black */
 .credits, .specs { display: grid; grid-template-columns: max-content 1fr; column-gap: 28px; row-gap: 2px; align-items: baseline; }
-.credits { margin-top: 32px; }
+.credits { margin-top: 32px; grid-template-columns: fit-content(55%) minmax(0, 1fr); }
 .specs { margin-top: 36px; }
 .credits dt, .specs dt { color: var(--muted); }
 .credits dd, .specs dd { color: var(--ink); text-transform: none; letter-spacing: .04em; font-size: 12px; }
@@ -821,7 +821,11 @@ body:has(main.article) .clock-fixed, body:has(main.article) .foot-clock, body:ha
 
 /* full interview: one question per row — number, question, answer — with air between them */
 .interview-page { padding: var(--top) var(--gut) 96px; }
-.interview-page .art-head { margin-bottom: 20px; }
+.interview-page .art-head { margin-bottom: 20px; max-width: none; }
+.interview-page .art-title, .lookbook-page .art-title { text-wrap: wrap; }
+.lookbook-page .art-head { max-width: none; }
+.lookbook-page .lb-sec { font: inherit; font-weight: 400; font-size: var(--fs-ui); letter-spacing: var(--tr-ui); text-transform: uppercase; color: var(--ink); margin: 48px 0 16px; }
+.lookbook-page [data-gallery] > .lb-sec:first-child { margin-top: 0; }
 .interview-page .qa-intro { color: var(--muted); font-size: var(--fs-ui); letter-spacing: var(--tr-ui); text-transform: uppercase; margin-bottom: 64px; }
 .qa-list { list-style: none; max-width: none; border-bottom: 1px solid #e6e6e6; }
 .qa { display: grid; grid-template-columns: 56px minmax(0, 4fr) minmax(0, 7fr); gap: 0 56px; padding: 48px 0 52px; border-top: 1px solid #e6e6e6; align-items: start; }
@@ -832,6 +836,9 @@ body:has(main.article) .clock-fixed, body:has(main.article) .foot-clock, body:ha
 .interview-page .qa-q { position: sticky; top: 84px; }
 .interview-page .qa-a p { font-size: var(--fs-text); line-height: 1.85; letter-spacing: var(--tr-text); text-transform: none; margin-bottom: 1.1em; }
 .interview-page .qa-a p:last-child { margin-bottom: 0; }
+.interview-page .qa-lede { text-transform: none; font-size: var(--fs-text); line-height: 1.85; letter-spacing: var(--tr-text); max-width: 46em; margin-bottom: 56px; text-wrap: pretty; }
+.interview-page .qa-sec { font-weight: 400; font-size: var(--fs-ui); letter-spacing: var(--tr-ui); text-transform: uppercase; color: var(--muted); margin: 56px 0 4px; }
+.interview-page .qa-lede + .qa-sec { margin-top: 0; }
 .interview-page .qa-back { margin-top: 48px; text-transform: uppercase; letter-spacing: var(--tr-ui); font-size: var(--fs-ui); }
 @media (max-width: 899px) {
   .qa { grid-template-columns: minmax(0, 1fr); padding: 30px 0 36px; }
