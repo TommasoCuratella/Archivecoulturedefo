@@ -512,7 +512,7 @@
         const byDesigner = onlyDesigner && norm(input.value).trim() === onlyDesigner;
         const inCat = cat === "all" || r.li.dataset.cat === cat || (cat === "runway" && r.li.dataset.sub === "runway");
         const ok = inCat && (byDesigner ? norm(r.li.dataset.designer) === onlyDesigner : words.every((w) => r.text.includes(w)));
-        r.li.hidden = !ok; if (ok) shown++;
+        r.ok = ok; if (ok) shown++;
       }
       none.hidden = shown > 0;
       // "no results — propose it": the search goes with you to the Propose page
@@ -520,8 +520,53 @@
       if (pl) { pl.dataset.base = pl.dataset.base || pl.getAttribute("href"); const v = input.value.trim(); pl.href = pl.dataset.base + (v ? "?q=" + encodeURIComponent(v) : ""); }
       countEl.textContent = words.length || cat !== "all"
         ? (lang() === "it" ? `${shown} di ${rows.length}` : `${shown} of ${rows.length}`) : "";
+      // a new search or category starts again from the first page
+      if (!keepPage) page = 1;
+      keepPage = false;
+      paginate();
+    }
+    // pages: at most PER articles at a time, in the order on screen; the number buttons sit under the list
+    const PER = 15, pager = $(".pager");
+    let page = 1, keepPage = false;
+    try { page = Math.max(1, parseInt(new URLSearchParams(location.search).get("page"), 10) || 1); keepPage = page > 1; } catch (e) {}
+    function paginate() {
+      const okRows = $$(".row", rowsEl).filter((li) => rows.find((r) => r.li === li).ok !== false);
+      const pages = Math.max(1, Math.ceil(okRows.length / PER));
+      page = Math.min(page, pages);
+      const from = (page - 1) * PER, to = from + PER;
+      rows.forEach((r) => { r.li.hidden = true; });
+      okRows.forEach((li, n) => { li.hidden = n < from || n >= to; });
+      if (pager) {
+        pager.hidden = pages < 2;
+        pager.innerHTML = pages < 2 ? "" :
+          '<span class="seg-l"><span data-l="en">Page</span><span data-l="it" lang="it">Pagina</span></span> ' +
+          Array.from({ length: pages }, (_, n) => `<button type="button" data-page="${n + 1}" aria-pressed="${n + 1 === page}">${String(n + 1).padStart(2, "0")}</button>`).join(" / ");
+      }
+      try {
+        const u = new URL(location.href);
+        if (page > 1) u.searchParams.set("page", page); else u.searchParams.delete("page");
+        history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+      } catch (e) {}
       document.dispatchEvent(new Event("ac:rows"));
     }
+    if (pager) pager.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-page]");
+      if (!b) return;
+      page = Number(b.dataset.page); paginate();
+      const top = rowsEl.getBoundingClientRect().top + scrollY - 120;
+      if (scrollY > top) scrollTo({ top, behavior: "auto" });
+    });
+    // the other pages are fetched quietly once this one is ready, so changing page shows its photos at once:
+    // the small thumbnails on phones, the large preview on computers
+    const warm = () => {
+      const big = matchMedia("(hover: hover) and (min-width: 960px)").matches;
+      $$(".row", rowsEl).forEach((li) => {
+        const t = $(".row-thumb", li), a = $("a[data-peek]", li);
+        if (!big && t) { t.loading = "eager"; }
+        if (big && a) { const im = new Image(); im.decoding = "async"; im.src = a.dataset.peek; }
+      });
+    };
+    addEventListener("load", () => (window.requestIdleCallback || setTimeout)(warm, { timeout: 1500 }), { once: true });
     // Runways on their own read as a timeline: by the year and season of the show (data-order, 1998.1 = S/S 1998,
     // 2002.2 = F/W 2002), oldest first. Leaving Runways brings back the order chosen with Sort
     let sortMode = "date";
@@ -537,7 +582,7 @@
         : b.dataset.date.localeCompare(a.dataset.date)) || orig.get(a) - orig.get(b));
       lis.forEach((li) => rowsEl.appendChild(li));
       $$("[data-sort]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sort === sortMode)));
-      document.dispatchEvent(new Event("ac:rows"));
+      page = 1; paginate();
     }
     input.addEventListener("focus", loadFull, { once: true });
     input.addEventListener("input", () => { filter(); loadFull().then(filter); });
@@ -581,7 +626,8 @@
     let q0 = "", d0 = "";
     try { const sp = new URLSearchParams(location.search); q0 = sp.get("q") || ""; d0 = sp.get("designer") || ""; } catch (e) {}
     if (d0) { input.value = d0; onlyDesigner = norm(d0).trim(); filter(); }
-    else if (q0) { input.value = q0; filter(); loadFull().then(filter); }
+    else if (q0) { input.value = q0; filter(); loadFull().then(() => { keepPage = true; filter(); }); }
+    else filter();
   }
 
   /* ---------- runways, one show: a look opens large with its close-ups under it (they open large too);
