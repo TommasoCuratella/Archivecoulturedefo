@@ -347,6 +347,9 @@ button:active, .back:active { transform: scale(.97); }
   .rows:has(a:hover) .row a:not(:hover) .t { color: var(--muted); }
 }
 .none, .count { margin-top: 24px; color: var(--muted); }
+.pager { margin-top: 40px; color: var(--muted); }
+.pager button[aria-pressed="true"] { color: var(--ink); }
+.pager[hidden] { display: none; }
 .count:empty { display: none; }
 /* the editorial notice: only on the archive list, in the clock's corner (the clock comes back on every other page) */
 .notice-fixed { position: fixed; left: calc(var(--gut) - 8px); bottom: 10px; z-index: 20; width: calc(50vw - 24px); max-width: 760px; margin: 0; padding: 4px 8px; background: var(--bg); color: var(--muted); font-size: 8.5px; line-height: 1.5; letter-spacing: .02em; text-transform: none; }
