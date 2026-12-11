@@ -374,6 +374,7 @@ body:has(.notice-fixed) main { padding-bottom: 110px; }
   /* the covers are mostly landscape: a 4:3 window keeps the subject in frame; the two portraits are aimed at their subject */
   .rows .row-thumb[src*="daft-punk"] { object-position: 50% 22%; }
   .rows .row-thumb[src*="raf-simons"] { object-position: 50% 12%; }
+  .rows .row-thumb[src*="valentina-photographs"] { object-position: 50% 0%; }
   .rows .row .t { grid-column: 2 / 4; line-height: 1.7; }
   .rows .row .c, .rows .row .d { display: block; white-space: nowrap; }
   /* category / designer and date stay on one line */

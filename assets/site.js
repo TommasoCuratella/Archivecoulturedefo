@@ -554,8 +554,19 @@
       if (!b) return;
       page = Number(b.dataset.page); paginate();
       const top = rowsEl.getBoundingClientRect().top + scrollY - 120;
-      if (scrollY > top) scrollTo({ top, behavior: reduceMotion ? "auto" : "smooth" });
+      if (scrollY > top) scrollTo({ top, behavior: "auto" });
     });
+    // the other pages are fetched quietly once this one is ready, so changing page shows its photos at once:
+    // the small thumbnails on phones, the large preview on computers
+    const warm = () => {
+      const big = matchMedia("(hover: hover) and (min-width: 960px)").matches;
+      $$(".row", rowsEl).forEach((li) => {
+        const t = $(".row-thumb", li), a = $("a[data-peek]", li);
+        if (!big && t) { t.loading = "eager"; }
+        if (big && a) { const im = new Image(); im.decoding = "async"; im.src = a.dataset.peek; }
+      });
+    };
+    addEventListener("load", () => (window.requestIdleCallback || setTimeout)(warm, { timeout: 1500 }), { once: true });
     // Runways on their own read as a timeline: by the year and season of the show (data-order, 1998.1 = S/S 1998,
     // 2002.2 = F/W 2002), oldest first. Leaving Runways brings back the order chosen with Sort
     let sortMode = "date";
