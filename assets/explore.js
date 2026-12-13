@@ -54,7 +54,7 @@
         const im = document.createElement("img");
         const k = 260 / Math.max(it.im.w, it.im.h);
         im.width = Math.round(it.im.w * k); im.height = Math.round(it.im.h * k);
-        im.alt = ""; im.decoding = "async"; im.draggable = false;
+        im.alt = ""; im.decoding = "async"; im.loading = "lazy"; im.draggable = false;
         im.src = it.im.t;
         el.appendChild(im);
         el.setAttribute("aria-label", it.im.alt);
