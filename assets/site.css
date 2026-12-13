@@ -963,3 +963,14 @@ body:has(main.article:not(.about) > .art-meta) .foot { display: none; }
 
 /* body copy: no one-word last lines */
 .story p { text-wrap: pretty; }
+
+/* request form: hints and optional labels */
+.forms .fld-row > p { position: relative; }
+.forms .fld-hint { position: absolute; left: 0; top: 100%; display: block; margin-top: 6px; font-size: 10px; letter-spacing: .02em; color: var(--muted); }
+.forms .fld-opt { color: var(--muted); text-transform: none; letter-spacing: .02em; }
+@media (max-width: 759px) { .forms .fld-hint { position: static; } }
+/* end of every article: an invitation to request what is missing */
+.req-line { margin: 40px 0 0; font-size: var(--fs-ui); letter-spacing: var(--tr-ui); text-transform: uppercase; color: var(--muted); }
+.req-line a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+/* archive: when a search finds nothing, the empty line already offers the request */
+.none:not([hidden]) ~ .propose-cta { display: none; }

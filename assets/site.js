@@ -854,3 +854,16 @@
   const first = location.hash.slice(1);
   show(panes.some((p) => p.id === first) ? first : panes[0].id, false);
 })();
+
+/* end of every article: is there a show we should document? */
+(() => {
+  const main = document.querySelector("main.article, main.runway-show");
+  if (!main || main.classList.contains("about") || main.classList.contains("forms")) return;
+  const cr = main.querySelector(".credits");
+  if (!cr || document.querySelector(".req-line")) return;
+  const p = document.createElement("p");
+  p.className = "req-line";
+  p.innerHTML = 'Is there a show we should document? <a href="/request">* Request it</a>';
+  cr.insertAdjacentElement("afterend", p);
+})();
+
