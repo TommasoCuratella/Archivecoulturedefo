@@ -32,10 +32,11 @@ export default async (req) => {
   const hourFmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", hour: "2-digit", hour12: false });
   let pv = 0, pa = 0;
   const today = new Date();
-  const keysOf = async (day) => { const out = []; let cursor; do { const r = await store.list({ prefix: day + "/", cursor }); out.push(...r.blobs); cursor = r.cursor; } while (cursor); return out; };
+  const keysOf = async (day) => (await store.list({ prefix: day + "/" })).blobs;
   const list = [];
   for (let i = 0; i < span; i++) list.push(new Date(today.getTime() - i * 864e5).toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" }));
-  const all = await Promise.all(list.map(keysOf));
+  const all = [];
+  for (let i = 0; i < list.length; i += 20) all.push(...await Promise.all(list.slice(i, i + 20).map(keysOf)));   // 20 days at a time
   list.forEach((day, i) => {
     const blobs = all[i];
     if (i >= days) {                                              // previous period: totals only
@@ -78,3 +79,5 @@ export default async (req) => {
 <script>window.STATS=${json};</script><script src="/assets/stats.js"></script></body></html>`;
   return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
 };
+
+export const config = { path: "/stats" };
