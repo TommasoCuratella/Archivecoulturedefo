@@ -4,7 +4,7 @@
 
 :root {
   --ink: #000000;
-  --muted: #8a8a8a;
+  --muted: #6e6e6e;        /* 5.1:1 on white, AA for small text */
   --bg: #ffffff;
   --smoke: #f3f2ee;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -139,7 +139,7 @@ button:active, .back:active { transform: scale(.97); }
 
 /* ---------- page furniture ---------- */
 .page main { min-height: calc(100vh - 120px); }
-.back { display: inline-block; padding: 4px 0; margin-bottom: 28px; }
+.back { display: inline-block; padding: 10px 0; margin: -6px 0 22px; }   /* 24px+ tap area, same visual spacing */
 .page-title, .art-title { font-weight: 300; font-size: var(--fs-title); letter-spacing: var(--tr-title); line-height: 1.6; color: var(--ink); text-wrap: balance; }
 .page-title { margin-bottom: 36px; }
 
@@ -349,6 +349,7 @@ button:active, .back:active { transform: scale(.97); }
 .none, .count { margin-top: 24px; color: var(--muted); }
 .pager { margin-top: 40px; color: var(--muted); }
 .pager button[aria-pressed="true"] { color: var(--ink); }
+.pager button { padding: 8px 6px; margin: -8px -6px; }   /* 24px+ tap area */
 .pager[hidden] { display: none; }
 .count:empty { display: none; }
 /* the editorial notice: only on the archive list, in the clock's corner (the clock comes back on every other page) */
@@ -535,7 +536,7 @@ body:has(.notice-fixed) main { padding-bottom: 110px; }
   outline: none; transition: border-color .25s ease;
 }
 .mem-form textarea::-webkit-scrollbar { display: none; }
-.mem-form textarea::placeholder { color: #8a8a8a; opacity: 1; }
+.mem-form textarea::placeholder { color: var(--muted); opacity: 1; }
 .mem-form textarea:focus-visible { border-color: rgba(255, 255, 255, .7); }
 .mem-send {
   position: absolute; right: 11px; bottom: 11px; width: 36px; height: 36px; border-radius: 50%;
@@ -556,7 +557,7 @@ body:has(.notice-fixed) main { padding-bottom: 110px; }
 .mem-msg { position: relative; color: #fff; font-size: 15px; line-height: 1.6; letter-spacing: 0; text-transform: none; white-space: pre; text-align: center; }
 .mem-msg.cut { -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); overflow: hidden; }
 .mem-msg span { display: block; }
-.mem-mine { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); width: max-content; max-width: min(340px, 80vw); margin-top: 16px; text-align: center; color: var(--muted); font-size: 9.5px; letter-spacing: .16em; line-height: 1.8; }
+.mem-mine { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); width: max-content; max-width: min(340px, 80vw); margin-top: 16px; text-align: center; color: var(--muted); font-size: 11px; letter-spacing: .16em; line-height: 1.8; }
 .mem-echo .mem-mine { display: none; }
 .mem-again { color: var(--muted); padding: 4px 0; }
 .mem-again[hidden] { display: none; }
@@ -686,14 +687,14 @@ body:has(main.article:not(.about)) .foot .foot-l { display: none; }
 #gate[hidden] { display: none; }
 #gate.gone { opacity: 0; visibility: hidden; }
 #gate p { font-size: 11px; letter-spacing: .3em; text-indent: .3em; text-transform: uppercase; animation: gate-blink 1.6s steps(2, jump-none) infinite; }
-#gate small { display: block; margin-top: 10px; color: var(--muted); font-size: 10px; letter-spacing: .2em; text-indent: .2em; text-transform: uppercase; }
+#gate small { display: block; margin-top: 10px; color: var(--muted); font-size: 11px; letter-spacing: .2em; text-indent: .2em; text-transform: uppercase; }
 #gate:focus { outline: none; }
 #gate .gate-msg { margin-bottom: 44px; font-size: 12px; line-height: 1.9; letter-spacing: .14em; text-transform: uppercase; padding: 0 24px; }
 #gate.found { cursor: default; }
 #gate .gate-enter { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; padding: 14px 18px; margin: -14px -18px; cursor: pointer; }
 #gate .gate-enter:focus { outline: none; }
 #gate .gate-enter:focus-visible { outline: 1px solid currentColor; outline-offset: -6px; }
-#gate .gate-mark { display: block; margin-bottom: 28px; color: var(--muted); font-size: 10px; letter-spacing: .24em; }
+#gate .gate-mark { display: block; margin-bottom: 28px; color: var(--muted); font-size: 11px; letter-spacing: .24em; }
 @keyframes gate-blink { 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { #gate p { animation: none; } }
 .gated, .gated body { overflow: hidden; }
@@ -959,3 +960,6 @@ body:has(main.article:not(.about) > .art-meta) .foot { display: none; }
   .pres-tabs::-webkit-scrollbar { display: none; }
   .pres-tabs button { white-space: nowrap; }
 }
+
+/* body copy: no one-word last lines */
+.story p { text-wrap: pretty; }
