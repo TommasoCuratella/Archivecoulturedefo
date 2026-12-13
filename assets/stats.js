@@ -39,7 +39,12 @@
   const pages = Object.entries(D.pages).map(([p, v]) => ({ p, ...v, ...page(p) }));
   const reads = pages.filter((x) => x.p !== "/" && x.kind !== "Page").sort((a, b) => b.v - a.v);
   const camps = Object.entries(D.campaigns).map(([k, n]) => { const [c, s] = k.split("|"); return { k, c, s, n }; }).sort((a, b) => b.n - a.n);
-  let best = null; D.heat.forEach((row, w) => row.forEach((n, h) => { if (n && (!best || n > best.n)) best = { w, h, n }; }));
+  /* best moment: blocks of three hours (00–03, 03–06 …), and only once there are enough visits to mean something */
+  const heatTot = D.heat.flat().reduce((s, n) => s + n, 0);
+  let best = null;
+  D.heat.forEach((row, w) => { for (let h = 0; h < 24; h += 3) { const n = row[h] + row[h + 1] + row[h + 2]; if (!best || n > best.n) best = { w, h, n }; } });
+  if (!best || heatTot < 60 || best.n < 6) best = null;
+  const hh = (h) => String(h % 24).padStart(2, "0") + ":00";
   const wTot = D.heat.map((r) => r.reduce((s, n) => s + n, 0)), bestDay = wTot.indexOf(Math.max(...wTot));
 
   /* the sentence: what happened, in words */
@@ -50,7 +55,7 @@
   if (gList.length) lede += ` Most came from <b>${esc(gList[0][0])}</b>${srcs[0] && GROUP(srcs[0][0]) === gList[0][0] && srcs[0][0] !== gList[0][0].toLowerCase() ? " (" + esc(sname(srcs[0][0]).replace(/^Instagram · |^TikTok · /, "")) + ")" : ""}`;
   if (reads[0]) lede += `, and the most read page was <b>${esc(reads[0].title)}</b>.`;
   else if (gList.length) lede += ".";
-  if (best) lede += ` People come most on ${WDL[best.w]}s around ${String(best.h).padStart(2, "0")}:00.`;
+  if (best) lede += ` People come most on ${WDL[best.w]}s between ${hh(best.h)} and ${hh(best.h + 3)}.`;
 
   const range = [7, 30, 90, 365].map((n) => `<a href="?days=${n}"${n === D.days ? ' aria-current="page"' : ""}>${n === 365 ? "1 year" : n + " days"}</a>`).join("");
   const now = new Date(D.now).toLocaleTimeString("en-GB", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit" });
@@ -78,9 +83,10 @@
   const maxH = Math.max(1, ...D.heat.flat());
   let heat = '<span></span>' + Array.from({ length: 24 }, (_, h) => `<span class="h">${h}</span>`).join("");
   D.heat.forEach((row, w) => {
-    heat += `<span class="w">${WD[w]}</span>` + row.map((n, h) => `<span class="c${n ? "" : " z"}${best && best.w === w && best.h === h ? " best" : ""}" data-o="${n ? (0.12 + 0.88 * n / maxH).toFixed(2) : 1}" style="transition-delay:${(w * 24 + h) * 4}ms" title="${WDL[w]} ${String(h).padStart(2, "0")}:00 — ${n}"></span>`).join("");
+    heat += `<span class="w">${WD[w]}</span>` + row.map((n, h) => `<span class="c${n ? "" : " z"}${best && best.w === w && h >= best.h && h < best.h + 3 ? " best" : ""}" data-o="${n ? (0.12 + 0.88 * n / maxH).toFixed(2) : 1}" style="transition-delay:${(w * 24 + h) * 4}ms" title="${WDL[w]} ${String(h).padStart(2, "0")}:00 — ${n}"></span>`).join("");
   });
-  const callout = best ? `<div class="callout"><b>Best moment: ${WDL[best.w]}, ${String(best.h).padStart(2, "0")}:00–${String((best.h + 1) % 24).padStart(2, "0")}:00.</b><br>The busiest day overall is ${WDL[bestDay]}. Posts and stories that go out shortly before these hours meet the most people.</div>` : "";
+  const callout = best ? `<div class="callout"><b>Best moment: ${WDL[best.w]}, ${hh(best.h)}–${hh(best.h + 3)}.</b><br>The busiest day overall is ${WDL[bestDay]}. Posts and stories that go out shortly before these hours meet the most people.</div>`
+    : `<div class="callout">Not enough visits yet to name a best moment (${heatTot} so far). Try 30 or 90 days, or come back next week.</div>`;
 
   /* what they read */
   const maxR = Math.max(1, ...reads.slice(0, 8).map((r) => r.v));
