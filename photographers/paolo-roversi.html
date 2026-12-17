@@ -252,7 +252,7 @@
   if(!btns.length||!v) return;
   const im=v.querySelector('img'), ttl=v.querySelector('.ttl'), yr=v.querySelector('.yr'), c=v.querySelector('.rv-c');
   let i=0, opener=null;
-  const show=()=>{const b=btns[i]; im.src=b.dataset.src; im.alt=b.querySelector('img').alt; ttl.textContent=b.dataset.title; yr.textContent=b.dataset.year;
+  const show=()=>{const b=btns[i]; im.src=b.dataset.src; im.alt=b.querySelector('img').alt; ttl.textContent=b.dataset.title||''; yr.textContent=b.dataset.year||''; ttl.hidden=!b.dataset.title; yr.hidden=!b.dataset.year;
     c.textContent=btns.length>1?String(i+1).padStart(2,'0')+' / '+String(btns.length).padStart(2,'0'):'';
     v.querySelector('.rv-p').hidden=v.querySelector('.rv-n').hidden=btns.length<2;};
   const open=(n)=>{i=n;opener=document.activeElement;show();v.hidden=false;document.body.style.overflow='hidden';v.querySelector('.rv-x').focus({preventScroll:true});};
