@@ -859,6 +859,7 @@
 (() => {
   const main = document.querySelector("main.article, main.runway-show");
   if (!main || main.classList.contains("about") || main.classList.contains("forms")) return;
+  if (/^\/(designers|photographers)\//.test(location.pathname)) return;   // only at the end of articles, not on biographies
   const cr = main.querySelector(".credits");
   if (!cr || document.querySelector(".req-line")) return;
   const p = document.createElement("p");
