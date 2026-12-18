@@ -314,6 +314,19 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://archivecoulture.com/photographers/paolo-roversi</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <image:image><image:loc>https://archivecoulture.com/images/photographer-paolo-roversi/natalia-2003.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://archivecoulture.com/photographers/paolo-roversi/gallery</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://archivecoulture.com/photographers/robert-mapplethorpe</loc>
     <lastmod>2026-10-20</lastmod>
     <changefreq>monthly</changefreq>
