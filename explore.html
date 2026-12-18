@@ -74,6 +74,7 @@
 <script src="/assets/site.js" defer></script>
 <script src="/assets/sound.js" defer></script>
 <script src="/assets/explore.js" defer></script>
+<script src="/assets/explore-index.js" defer></script>
 </head>
 <body class="explore fixed">
 <a class="skip" href="#main"><span data-l="en">Skip to content</span><span data-l="it" lang="it">Vai al contenuto</span></a>
@@ -112,6 +113,9 @@
       <a href="https://www.instagram.com/tommaso.curaa/" target="_blank" rel="noopener">Tommaso</a></p>
   </div>
 </div>
+<section class="exi" aria-label="The archive, photograph by photograph" hidden>
+  <ul class="exi-grid"></ul>
+</section>
 <main id="main" class="exp">
   <h1 class="sr-only"><span data-l="en">Explore</span><span data-l="it" lang="it">Esplora</span></h1>
   <div class="exp-stage" role="group" aria-label="Photographs and phrases from the articles" data-aria-it="Fotografie e frasi dagli articoli"></div>
@@ -136,5 +140,6 @@
   <p class="clock" aria-hidden="true"></p>
 </div>
 <p class="hud br exp-hint" aria-live="polite"></p>
+<div class="hud bc exp-modes" role="group" aria-label="View"><button type="button" data-mode="index" aria-pressed="true">Index</button> / <button type="button" data-mode="drift" aria-pressed="false">Drift</button></div>
 </body>
 </html>

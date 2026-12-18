@@ -187,12 +187,52 @@
     });
     later(hold + 1000, next);
   }
+  // the wall: every memory at once, scattered and out of focus; the one under the pointer comes forward, sharp
+  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  let shown = new Set();
+  function card(m, i) {
+    const len = m.text.length;
+    const el = document.createElement("article");
+    el.className = "mem-card" + (m.mine ? " mine" : "") + (len > 420 ? " long" : "");
+    el.style.setProperty("--dx", ((Math.random() - 0.5) * 30).toFixed(1) + "%");
+    el.style.setProperty("--dy", Math.round(Math.random() * 60) + "px");
+    el.style.setProperty("--w", (len < 90 ? 62 : len < 260 ? 78 : 92) + "%");
+    el.tabIndex = 0;
+    const p = document.createElement("p");
+    p.className = "mem-card-text";
+    p.textContent = m.text;
+    el.appendChild(p);
+    if (m.mine) { const n = document.createElement("span"); n.className = "mem-mine"; n.textContent = MINE[lang()]; el.appendChild(n); }
+    if (!reduceMotion) el.animate([{ opacity: 0, filter: "blur(24px)", transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
+      { duration: 1100, delay: 150 + Math.min(i, 30) * 45, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" });
+    return el;
+  }
+  function fill() {
+    const list = priority.concat(all.filter((m) => !priority.includes(m)));
+    let grid = wall.querySelector(".mem-field");
+    if (!grid) { grid = document.createElement("div"); grid.className = "mem-field"; wall.appendChild(grid); }
+    let i = 0;
+    for (const m of list) { if (shown.has(m.id)) continue; shown.add(m.id); grid.appendChild(card(m, i++)); }
+    if (!list.length && !grid.children.length) { const e = document.createElement("p"); e.className = "mem-empty"; e.textContent = lang() === "it" ? "Ancora nessun ricordo." : "No memories yet."; grid.appendChild(e); }
+  }
+  let hot = null;
+  if (fine) {
+    wall.addEventListener("pointermove", (e) => {
+      wall.classList.add("soft");
+      const c = e.target.closest(".mem-card");
+      if (c === hot) return;
+      if (hot) hot.classList.remove("on");
+      hot = c; if (hot) hot.classList.add("on");
+    });
+    wall.addEventListener("pointerleave", () => { wall.classList.remove("soft"); if (hot) hot.classList.remove("on"); hot = null; });
+  }
   function startWall() {
     stopWall();
     wall.hidden = false;
+    wall.removeAttribute("aria-hidden");
     again.hidden = false;
-    next();
-    if (LIVE) pollT = setInterval(() => load(true), 20000);   // new memories from the community join while you watch
+    fill();
+    if (LIVE) pollT = setInterval(() => load(true).then(fill), 20000);   // new memories from the community join while you look
   }
   function openWrite() {
     stopWall();

@@ -371,10 +371,18 @@
   });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && cur) closeItem(); });
 
-  fetch("/assets/archive.json").then((r) => r.json()).then((d) => { DATA = d; start(); }).catch(() => {
-    if (hint) hint.textContent = lang() === "it" ? "Archivio non disponibile." : "The archive could not be loaded.";
-  });
+  // Drift starts only when it is chosen (Index is the default view of Explore)
+  let booted = false;
+  const boot = () => {
+    if (booted) { if (built) start(); return; }
+    booted = true;
+    fetch("/assets/archive.json").then((r) => r.json()).then((d) => { DATA = d; start(); }).catch(() => {
+      if (hint) hint.textContent = lang() === "it" ? "Archivio non disponibile." : "The archive could not be loaded.";
+    });
+  };
+  window.ACDrift = boot;
+  if (!document.querySelector(".exi") || location.hash === "#drift") boot();
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) { running = false; cancelAnimationFrame(raf); } else if (built) start();
+    if (document.hidden) { running = false; cancelAnimationFrame(raf); } else if (built && !document.body.classList.contains("exi-on")) start();
   });
 })();
