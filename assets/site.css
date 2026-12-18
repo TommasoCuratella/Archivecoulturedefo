@@ -176,6 +176,7 @@ button:active, .back:active { transform: scale(.97); }
 .credits a { transition: color .2s ease; }
 .credits dt a { color: inherit; }
 .credits .cred-gap { margin-top: 22px; }   /* a row set a little apart from the people (e.g. Files) */
+.credits.facts { margin: 0 0 34px; padding: 14px 0; border-top: 1px solid var(--line, #e6e6e6); border-bottom: 1px solid var(--line, #e6e6e6); row-gap: 6px; }   /* key facts at the top of a biography */
 @media (hover: hover) { .credits dd a:hover { color: var(--muted); } .credits dt a:hover { color: var(--ink); } }
 .portfolio { margin-top: 30px; }
 .portfolio a { color: var(--ink); transition: color .2s ease; }
