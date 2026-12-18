@@ -56,7 +56,7 @@
     });
     grid.appendChild(frag);
     if (!reduceMotion) tiles.forEach((t, i) => t.link.animate(
-      [{ opacity: 0, filter: "blur(28px)", transform: "translateY(18px)" }, { opacity: 1, filter: "blur(var(--soft))", transform: "none" }],
+      [{ opacity: 0, filter: "blur(28px)", transform: "translateY(18px)" }, { opacity: 1, filter: "blur(0px)", transform: "none" }],
       { duration: 1100, delay: 120 + Math.min(i, 24) * 55, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" }));
     built = true;
   }
@@ -121,5 +121,6 @@
   btns.forEach((b) => b.addEventListener("click", () => mode(b.dataset.mode)));
   mode(location.hash === "#drift" ? "drift" : "index");
 
-  fetch("/assets/archive.json").then((r) => r.json()).then(build).catch(() => {});
+  // if the archive cannot be read, Drift takes over so the page is never empty
+  fetch("/assets/archive.json").then((r) => r.json()).then(build).catch(() => mode("drift"));
 })();
