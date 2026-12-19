@@ -995,3 +995,17 @@ body:has(main.article:not(.about) > .art-meta) .foot { display: none; }
 
 /* small rights note at the end of a text */
 .story .rights-note { margin-top: 40px; font-size: 10px; line-height: 1.7; letter-spacing: .04em; color: var(--muted); }
+
+/* long read: one column, photographs between the paragraphs (Lieve Van Gorp) */
+.article.longread { display: block; }
+.longread .lr-head, .longread .lr-body { max-width: 720px; margin: 0 auto; padding-left: var(--gut); padding-right: var(--gut); box-sizing: content-box; }
+.longread .lr-head { padding-top: var(--top); padding-bottom: 8px; }
+.longread .lr-body { padding-bottom: 40px; }
+.lr-photos { margin: 1.8em 0 0.6em; display: flex; flex-direction: column; gap: 10px; }
+.lr-cols { columns: 2; column-gap: 10px; }
+.lr-cols .lr-ph { break-inside: avoid; margin: 0 0 10px; }
+.lr-ph { margin: 0; }
+.lr-ph img { display: block; width: 100%; height: auto; cursor: zoom-in; background: var(--line, #eee); }
+.longread .credits { margin-top: 48px; }
+main.article.longread > .art-meta { max-width: 720px; margin: 0 auto; padding: 0 var(--gut) 64px; box-sizing: content-box; }
+.longread .lr-body .story { margin-top: 28px; }
