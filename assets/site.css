@@ -992,3 +992,6 @@ body:has(main.article:not(.about) > .art-meta) .foot { display: none; }
 .req-line a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 /* archive: when a search finds nothing, the empty line already offers the request */
 .none:not([hidden]) ~ .propose-cta { display: none; }
+
+/* small rights note at the end of a text */
+.story .rights-note { margin-top: 40px; font-size: 10px; line-height: 1.7; letter-spacing: .04em; color: var(--muted); }
