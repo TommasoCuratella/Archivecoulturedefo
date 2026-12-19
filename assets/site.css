@@ -994,7 +994,7 @@ body:has(main.article:not(.about) > .art-meta) .foot { display: none; }
 .none:not([hidden]) ~ .propose-cta { display: none; }
 
 /* small rights note at the end of a text */
-.story .rights-note { margin-top: 40px; font-size: 10px; line-height: 1.7; letter-spacing: .04em; color: var(--muted); }
+.rights-note { margin-top: 28px; font-size: 10px; line-height: 1.7; letter-spacing: .04em; color: var(--muted); }
 
 /* long read: one column, photographs between the paragraphs (Lieve Van Gorp) */
 .article.longread { display: block; }
@@ -1002,8 +1002,9 @@ body:has(main.article:not(.about) > .art-meta) .foot { display: none; }
 .longread .lr-head { padding-top: var(--top); padding-bottom: 8px; }
 .longread .lr-body { padding-bottom: 40px; }
 .lr-photos { margin: 1.8em 0 0.6em; display: flex; flex-direction: column; gap: 10px; }
-.lr-cols { columns: 2; column-gap: 10px; }
-.lr-cols .lr-ph { break-inside: avoid; margin: 0 0 10px; }
+.lr-row { display: flex; gap: 10px; align-items: flex-start; }   /* photos of one row share the same height, nothing cropped */
+.lr-row.single .lr-ph { width: 60%; margin: 0 auto; }
+@media (max-width: 560px) { .lr-row.single .lr-ph { width: 78%; } }
 .lr-ph { margin: 0; }
 .lr-ph img { display: block; width: 100%; height: auto; cursor: zoom-in; background: var(--line, #eee); }
 .longread .credits { margin-top: 48px; }
