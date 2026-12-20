@@ -992,3 +992,33 @@ body:has(main.article:not(.about) > .art-meta) .foot { display: none; }
 .req-line a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 /* archive: when a search finds nothing, the empty line already offers the request */
 .none:not([hidden]) ~ .propose-cta { display: none; }
+
+/* small rights note at the end of a text */
+.rights-note { margin-top: 28px; font-size: 10px; line-height: 1.7; letter-spacing: .04em; color: var(--muted); }
+
+/* long read: one column, photographs between the paragraphs (Lieve Van Gorp) */
+.article.longread { display: block; }
+.longread .lr-head, .longread .lr-body { max-width: 720px; margin: 0 auto; padding-left: var(--gut); padding-right: var(--gut); box-sizing: content-box; }
+.longread .lr-head { padding-top: var(--top); padding-bottom: 8px; }
+.longread .lr-body { padding-bottom: 40px; }
+.lr-photos { margin: 1.8em 0 0.6em; display: flex; flex-direction: column; gap: 10px; }
+.lr-row { display: flex; gap: 10px; align-items: flex-start; }   /* photos of one row share the same height, nothing cropped */
+.lr-row.single .lr-ph { width: 60%; margin: 0 auto; }
+@media (max-width: 560px) { .lr-row.single .lr-ph { width: 78%; } }
+.lr-ph { margin: 0; }
+.lr-ph img { display: block; width: 100%; height: auto; cursor: zoom-in; background: var(--line, #eee); }
+.longread .credits { margin-top: 48px; }
+main.article.longread > .art-meta { max-width: 720px; margin: 0 auto; padding: 0 var(--gut) 64px; box-sizing: content-box; }
+.longread .lr-body .story { margin-top: 28px; }
+
+/* long read with captions and wide photos that leave the text column (Inge Grognard) */
+.lr-ph figcaption { margin-top: 6px; font-size: 10px; line-height: 1.5; letter-spacing: .04em; color: var(--muted); }
+.lr-ph figcaption { overflow-wrap: anywhere; }
+.lr-row .lr-ph { min-width: 0; }
+.lr-wide .lr-photos { margin: 2.4em 0 1em; gap: 26px; }
+.lr-wide .lr-row { gap: 12px; }
+.lr-ph.out, .lr-row.out { width: min(1120px, calc(100vw - 2 * var(--gut))); position: relative; left: 50%; transform: translateX(-50%); }
+.lr-ph.out, .lr-row.out.n2 { width: min(880px, calc(100vw - 2 * var(--gut))); }   /* a single wide photo or a pair: wider than the text, not the full row */
+.lr-ph.out.tall { width: min(480px, calc(100vw - 2 * var(--gut))); }
+.lr-works { margin-top: 3em; }
+@media (max-width: 560px) { .lr-wide .lr-row.n4, .lr-wide .lr-row.n5 { flex-wrap: wrap; } .lr-wide .lr-row.n4 .lr-ph, .lr-wide .lr-row.n5 .lr-ph { flex: 1 1 calc(50% - 4px) !important; } .lr-wide .lr-row { gap: 8px; } }
