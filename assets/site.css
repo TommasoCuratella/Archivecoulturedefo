@@ -348,7 +348,7 @@ button:active, .back:active { transform: scale(.97); }
   .rows:has(a:hover) .row a:not(:hover) .t { color: var(--muted); }
 }
 .none, .count { margin-top: 24px; color: var(--muted); }
-.pager { margin-top: 40px; color: var(--muted); }
+.pager { margin-top: 32px; margin-bottom: 40px; color: var(--muted); }
 .pager button[aria-pressed="true"] { color: var(--ink); }
 .pager button { padding: 8px 6px; margin: -8px -6px; }   /* 24px+ tap area */
 .pager[hidden] { display: none; }
