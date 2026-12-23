@@ -868,3 +868,6 @@
   cr.insertAdjacentElement("afterend", p);
 })();
 
+
+/* newsletter: line at the end of articles + the once-only notice */
+(() => { const me = document.querySelector('script[src*="site.js"]'), s = document.createElement("script"); s.src = me ? me.src.replace(/site\.js.*$/, "newsletter.js") : "/assets/newsletter.js"; s.defer = true; document.head.appendChild(s); })();
