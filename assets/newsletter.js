@@ -1,8 +1,8 @@
 /* Newsletter: one letter a month, the first Sunday.
    - the subscribe form on /newsletter and on the About page ([data-nl-form])
-   - a small notice: on the Archive page after 2.5 s, elsewhere after real reading
+   - a small notice: on the Archive page almost at once, elsewhere after real reading
      (60% of an article, or 45 s around the site); never on the home, the gate or /newsletter.
-     "Not now" hides it for 10 days; after subscribing it never comes back. */
+     "Not now" hides it for 10 days; after subscribing it thanks, closes and never comes back. */
 (() => {
   const ENDPOINT = "https://buttondown.com/api/emails/embed-subscribe/archivecoulture";
   const DEMO = !/archivecoulture\.com$/.test(location.hostname);    // drafts never send anything
@@ -25,7 +25,14 @@
     f.addEventListener("submit", (e) => {
       e.preventDefault();
       const em = f.querySelector("input"); if (!em.checkValidity()) { em.focus(); return; }
-      const done = () => { f.hidden = true; root.querySelector(".nl-ok").hidden = false; store.set("ac-nl", "sub"); };
+      const done = () => {
+        f.hidden = true; root.querySelector(".nl-ok").hidden = false; store.set("ac-nl", "sub");
+        // the notice thanks, then closes by itself
+        if (root.classList.contains("nl-note")) {
+          const x = root.querySelector(".nl-x"); if (x) x.hidden = true;
+          setTimeout(() => { root.classList.remove("on"); setTimeout(() => root.remove(), 400); }, 2600);
+        }
+      };
       if (DEMO) { done(); return; }
       fetch(ENDPOINT, { method: "POST", mode: "no-cors", body: new URLSearchParams({ email: em.value, embed: "1", tag: "site" }) })
         .then(done).catch(() => { root.querySelector(".nl-err").hidden = false; });
@@ -56,7 +63,7 @@
     });
   };
   // on the Archive page it opens almost at once; elsewhere after real reading
-  if (path === "/archive") setTimeout(show, 2500);
+  if (path === "/archive") setTimeout(show, 700);
   const art = document.querySelector("article.story, .story");
   if (art) addEventListener("scroll", () => {
     const max = document.documentElement.scrollHeight - innerHeight;
