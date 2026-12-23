@@ -1039,3 +1039,28 @@ body:has(main.index) .foot { display: flex; flex-wrap: wrap; justify-content: sp
 body:has(main.index) .foot .foot-clock { display: block !important; order: 0; margin: 0; }
 body:has(main.index) .foot .foot-l { display: block !important; order: 1; margin: 0; }
 body:has(main.index) .foot .bf-name { color: var(--ink); }
+
+/* ---------- newsletter ---------- */
+.nl-line { margin: 10px 0 0; font-size: var(--fs-ui); letter-spacing: var(--tr-ui); text-transform: uppercase; color: var(--muted); }
+.nl-line a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.nl-note { position: fixed; right: var(--gut, 24px); bottom: 64px; z-index: 60; width: 340px; max-width: calc(100vw - 32px);
+  background: var(--bg); border: 1px solid var(--ink); padding: 18px 18px 14px; font-family: var(--mono);
+  opacity: 0; transform: translateY(10px); transition: opacity .4s ease, transform .4s ease; pointer-events: none; }
+.nl-note.on { opacity: 1; transform: none; pointer-events: auto; }
+.nl-k { margin: 0 0 10px; font-size: var(--fs-ui); letter-spacing: var(--tr-ui); text-transform: uppercase; }
+.nl-t { margin: 0 0 14px; font-size: 12px; line-height: 1.6; color: var(--ink); text-transform: none; letter-spacing: .02em; }
+.nl-form { display: flex; gap: 8px; align-items: stretch; }
+.nl-lab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.nl-form input { flex: 1; min-width: 0; font: inherit; font-size: 12px; padding: 8px 10px; border: 1px solid var(--ink); border-radius: 0; background: var(--bg); color: var(--ink); }
+.nl-form button { font: inherit; font-size: var(--fs-ui); background: none; cursor: pointer; }
+@media (hover: hover) { .nl-form button:hover { background: var(--ink); color: var(--bg); } }
+.nl-ok, .nl-err { margin: 6px 0 0; font-size: 12px; line-height: 1.6; text-transform: none; letter-spacing: .02em; }
+.nl-err { color: #a33; } .nl-demo { color: var(--muted); }
+.nl-x { margin-top: 12px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-ui); letter-spacing: var(--tr-ui); text-transform: uppercase; color: var(--muted); cursor: pointer; }
+@media (max-width: 639px) { .nl-note { left: 16px; right: 16px; width: auto; bottom: 16px; } }
+.nl-page .nl-form { max-width: 460px; margin: 26px 0 0; }
+.nl-what { margin: 30px 0 0; padding: 0; list-style: none; font-size: var(--fs-text); line-height: 1.7; }
+.nl-what li { padding: 10px 0; border-top: 1px solid #e6e6e6; display: grid; grid-template-columns: 170px 1fr; gap: 16px; }
+.nl-what li span { text-transform: none; letter-spacing: .02em; }
+.nl-what li b { font-weight: 400; font-size: var(--fs-ui); letter-spacing: var(--tr-ui); text-transform: uppercase; }
+@media (max-width: 639px) { .nl-what li { grid-template-columns: 1fr; gap: 2px; } }
