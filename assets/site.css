@@ -1034,11 +1034,13 @@ body.home > .snow { position: fixed; z-index: 3; }
 /* list pages (Archive, Designers, Photographers, Runways, Files): the clock and the name don't float over the list;
    they close the page at the end, clock on the left and name on the right, at every width */
 body:has(main.index) .clock-fixed,
-body:has(main.index) .brand-fixed { display: none !important; }
-body:has(main.index) .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 40px; padding-top: 72px; }
-body:has(main.index) .foot .foot-clock { display: block !important; order: 0; margin: 0; }
-body:has(main.index) .foot .foot-l { display: block !important; order: 1; margin: 0; }
-body:has(main.index) .foot .bf-name { color: var(--ink); }
+body:has(main.index) .brand-fixed,
+body:has(main.about) .clock-fixed,
+body:has(main.about) .brand-fixed { display: none !important; }
+body:has(main.index) .foot, body:has(main.about) .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 40px; padding-top: 72px; }
+body:has(main.index) .foot .foot-clock, body:has(main.about) .foot .foot-clock { display: block !important; order: 0; margin: 0; }
+body:has(main.index) .foot .foot-l, body:has(main.about) .foot .foot-l { display: block !important; order: 1; margin: 0; }
+body:has(main.index) .foot .bf-name, body:has(main.about) .foot .bf-name { color: var(--ink); }
 
 /* ---------- newsletter ---------- */
 .nl-line { margin: 10px 0 0; font-size: var(--fs-ui); letter-spacing: var(--tr-ui); text-transform: uppercase; color: var(--muted); }
