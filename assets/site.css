@@ -1051,6 +1051,7 @@ body:has(main.index) .foot .bf-name, body:has(main.about) .foot .bf-name { color
 .nl-note.on { opacity: 1; transform: none; pointer-events: auto; }
 .nl-k { margin: 0 0 10px; font-size: var(--fs-ui); letter-spacing: var(--tr-ui); text-transform: uppercase; }
 .nl-t { margin: 0 0 14px; font-size: 12px; line-height: 1.6; color: var(--ink); text-transform: none; letter-spacing: .02em; }
+.nl-form[hidden], .nl-ok[hidden], .nl-err[hidden] { display: none !important; }
 .nl-form { display: flex; gap: 8px; align-items: stretch; }
 .nl-lab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .nl-form input { flex: 1; min-width: 0; font: inherit; font-size: 12px; padding: 8px 10px; border: 1px solid var(--ink); border-radius: 0; background: var(--bg); color: var(--ink); }
