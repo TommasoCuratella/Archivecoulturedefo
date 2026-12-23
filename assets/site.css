@@ -1030,3 +1030,4 @@ main.article.longread > .art-meta { max-width: 720px; margin: 0 auto; padding: 0
 #gate .snow { position: absolute; inset: 0; z-index: 0; }
 #gate > div { position: relative; z-index: 1; }
 body > .snow { position: absolute; top: 0; left: 0; z-index: 2; }
+body.home > .snow { position: fixed; z-index: 3; }

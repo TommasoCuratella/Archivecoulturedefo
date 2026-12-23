@@ -1,4 +1,4 @@
-/* Seasonal: small asterisks falling like snow on the "enter the archive" screen and over the top of the Archive page.
+/* Seasonal: small asterisks falling like snow on the "enter the archive" screen, on the home (logo) and over the top of the Archive page.
    Temporary: it switches itself off after UNTIL; to remove it for good, delete this file and its <script> tags
    (index.html, archive.html). It stays off for visitors who ask for reduced motion. */
 (() => {
@@ -77,6 +77,12 @@
     const s = snow(gate, () => gate.clientHeight, { density: 9000, max: 140, fade: false });
     new MutationObserver(() => { if (!gate.isConnected || gate.classList.contains("gone")) s.stop(); })
       .observe(gate, { attributes: true });
+  }
+
+  // home, the page with the Archive Coulture logo: snow over the whole screen
+  if (document.body.classList.contains("home")) {
+    const s = snow(document.body, () => innerHeight, { density: 9000, max: 140, fade: false });
+    s.size();
   }
 
   // Archive: only over the top of the page, from the top down to the search and filters
