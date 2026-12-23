@@ -718,7 +718,9 @@ body:has(main.article:not(.about)) .foot .foot-l { display: none; }
 .gated, .gated body { overflow: hidden; }
 
 /* biographies: standfirst, section headings, pull quote */
-.story .standfirst { font-size: calc(var(--fs-text) + 1.5px); line-height: 1.65; margin-bottom: 1.6em; }
+.story .standfirst { position: relative; font-size: calc(var(--fs-text) + 6px); font-weight: 300; line-height: 1.5; letter-spacing: 0; color: var(--ink); text-wrap: pretty; margin: 0 0 2.4em; padding-bottom: 1.5em; }
+.story .standfirst::after { content: ""; position: absolute; left: 0; bottom: 0; width: 40px; border-bottom: 1px solid var(--ink); }   /* short rule: the standfirst reads as an introduction, not as the first paragraph */
+@media (max-width: 759px) { .story .standfirst { font-size: calc(var(--fs-text) + 4px); } }
 .story .sec-head { font: inherit; font-weight: 400; font-size: var(--fs-ui); letter-spacing: var(--tr-ui); text-transform: uppercase; color: var(--muted); margin: 2.6em 0 1em; }
 .story .pull { margin: 2.2em 0; padding: 0 8%; text-align: center; font-size: calc(var(--fs-text) + 2px); line-height: 1.6; }
 
