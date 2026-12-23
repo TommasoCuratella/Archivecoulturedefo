@@ -1024,3 +1024,9 @@ main.article.longread > .art-meta { max-width: 720px; margin: 0 auto; padding: 0
 .lr-ph.out.tall { width: min(480px, calc(100vw - 2 * var(--gut))); }
 .lr-works { margin-top: 3em; }
 @media (max-width: 560px) { .lr-wide .lr-row.n4, .lr-wide .lr-row.n5 { flex-wrap: wrap; } .lr-wide .lr-row.n4 .lr-ph, .lr-wide .lr-row.n5 .lr-ph { flex: 1 1 calc(50% - 4px) !important; } .lr-wide .lr-row { gap: 8px; } }
+
+/* seasonal snow of asterisks (assets/snow.js, switches itself off on 7 January) */
+.snow { pointer-events: none; }
+#gate .snow { position: absolute; inset: 0; z-index: 0; }
+#gate > div { position: relative; z-index: 1; }
+body > .snow { position: absolute; top: 0; left: 0; z-index: 2; }
