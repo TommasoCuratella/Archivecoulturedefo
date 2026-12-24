@@ -56,10 +56,18 @@
   }
 
   /* ---------- back: return where you came from inside the site, otherwise to the parent page ---------- */
+  // every page notes itself in this tab, so Back knows a site page came before it
+  // even when the browser sends no referrer (in-app browsers, privacy settings)
+  let cameFromSite = false;
+  try {
+    const cur = sessionStorage.getItem("ac-cur");
+    cameFromSite = !!cur && cur !== location.pathname;
+    sessionStorage.setItem("ac-cur", location.pathname);
+  } catch (err) {}
   $$("[data-back]").forEach((a) => a.addEventListener("click", (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-    let inside = false;
-    try { inside = document.referrer && new URL(document.referrer).origin === location.origin && new URL(document.referrer).pathname !== location.pathname; } catch (err) {}
+    let inside = cameFromSite;
+    try { inside = inside || (document.referrer && new URL(document.referrer).origin === location.origin && new URL(document.referrer).pathname !== location.pathname); } catch (err) {}
     if (inside && history.length > 1) { e.preventDefault(); history.back(); }
   }));
 
