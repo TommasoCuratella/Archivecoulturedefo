@@ -165,7 +165,7 @@
   // while the rest sift down and fade. Drawn on a canvas, so it stays smooth on phones; at the end the real photos
   // take over exactly where the grains landed. Once per tab (never with reduced motion); ?intro forces it.
   const AST = [[424,652],[581,652],[567,960],[827,793],[905,929],[630,1070],[905,1211],[827,1349],[567,1182],[581,1490],[424,1490],[439,1182],[179,1349],[100,1211],[375,1070],[100,929],[179,793],[439,960]];
-  const HOLD = 2.8, TRAVEL = 2.4, STAGGER = 1.3;
+  const HOLD = 2.3, TRAVEL = 2.4, STAGGER = 1.3;
   let intro = null;
   const glyphH = (W, H) => Math.min(W * (W < 640 ? 0.78 : 0.56), H * 0.56);
   const easeIO = (x) => { x = Math.max(0, Math.min(1, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
@@ -202,7 +202,17 @@
       const pt = { x, y, ph: rnd() * 6.28, f: 0.7 + rnd() * 0.6, d: rnd(), img: null, tg: null, seen: 0 };
       cell.set(key(ci, cj), pt); P.push(pt);
     }
-    intro = { cv, ctx, W, H, size, P, t0: performance.now(), rel: Infinity, swap: Infinity, done: false };
+    intro = { cv, ctx, W, H, size, P, t0: performance.now(), rel: Infinity, swap: Infinity, done: false, atlT: 0 };
+    // all the grains come from one small image (assets/explore-atlas.webp, one 40 px tile per photo), so the
+    // asterisk is complete from the first frame instead of filling in photo by photo
+    const atl = new Image(); atl.decoding = "async"; atl.src = "/assets/explore-atlas.webp";
+    Promise.all([fetch("/assets/explore-atlas.json").then((r) => r.json()), atl.decode ? atl.decode() : new Promise((r) => (atl.onload = r))])
+      .then(([m]) => {
+        if (!intro) return;
+        intro.atl = atl; intro.am = m; intro.atlT = (performance.now() - intro.t0) / 1000;
+        const r2 = mulberry32(11); P.forEach((p) => { p.ai = Math.floor(r2() * m.srcs.length); });
+      })
+      .catch(() => { if (intro) intro.atlFail = true; });
     const skip = () => { if (intro && intro.rel === Infinity && intro.ready) intro.rel = Math.max(0.3, (performance.now() - intro.t0) / 1000); };
     view.addEventListener("pointerdown", skip, { once: true });
     requestAnimationFrame(introDraw);
@@ -212,52 +222,67 @@
     if (!intro) return;
     const photos = items.filter((it) => it.kind === "photo");
     if (!photos.length || !intro.P.length) { intro.cv.remove(); intro.done = true; intro = null; view.classList.remove("exp-intro"); return; }
-    const rnd = mulberry32(7), order = intro.P.slice().sort(() => rnd() - 0.5);
-    const pool = photos.slice().sort(() => rnd() - 0.5);
-    order.forEach((p, i) => { const it = pool[i % pool.length]; p.it = i < pool.length ? it : null; p.img = it.el.querySelector("img"); });
-    photos.forEach((it) => { const im = it.el.querySelector("img"); im.loading = "eager"; });
-    intro.ready = true;
+    const bySrc = new Map(photos.map((it) => [it.el.querySelector("img").getAttribute("src"), it]));
+    const used = new Set(), rnd = mulberry32(7), spare = photos.slice().sort(() => rnd() - 0.5);
+    intro.P.forEach((p) => {
+      let it = intro.am && p.ai != null ? bySrc.get(intro.am.srcs[p.ai]) : null;
+      if (it && used.has(it)) it = null;
+      if (!it && !intro.am) { while (spare.length && used.has(spare[spare.length - 1])) spare.pop(); it = spare.pop() || null; }
+      if (it) used.add(it);
+      p.it = it; p.img = it ? it.el.querySelector("img") : null;
+    });
+    intro.ready = true; intro.readyT = (performance.now() - intro.t0) / 1000;
   }
   function introClock() { return (performance.now() - intro.t0) / 1000; }
   function introDraw(now) {
     if (!intro || intro.done) return;
     const I = intro, t = (now - I.t0) / 1000, { ctx, W, H, size, P } = I;
     // the release waits for the photos (most of them) and never comes later than 5 s
-    if (I.rel === Infinity && I.ready) {
-      const loaded = P.filter((p) => p.img && p.img.complete && p.img.naturalWidth).length;
-      if ((t > HOLD && loaded >= P.length * 0.8) || t > 5) I.rel = Math.max(t, HOLD);
+    if (I.rel === Infinity && I.ready && ((t > I.atlT + HOLD && (I.atl || I.atlFail)) || t > 4.5)) {
+      I.rel = t;
+      // only the photographs that will land on screen are fetched now
+      P.forEach((p) => { if (p.img && p.it.tg && p.it.tg.op > 0.2) p.img.loading = "eager"; });
     }
+    const atlA = I.atl ? Math.min(1, (t - I.atlT) / 0.35) : 0;
     ctx.clearRect(0, 0, W, H);
     let moving = 0;
+    const A = I.atl, M = I.am, T = M ? M.t : 0;
     for (const p of P) {
       const ok = p.img && p.img.complete && p.img.naturalWidth;
-      if (ok && !p.seen) p.seen = t;
-      // alive while it holds: each grain breathes on its own, by a pixel or two
-      const bx = p.x + Math.sin(t * 1.1 * p.f + p.ph) * 1.4, by = p.y + Math.cos(t * 0.9 * p.f + p.ph) * 1.4;
+      // alive while it holds: each grain breathes on its own, by a pixel or two (starting once the page has loaded,
+      // so the loading underneath never shows as a hitch)
+      const br = I.readyT ? 1.4 * easeS((t - I.readyT) / 0.8) : 0;
+      const bx = p.x + Math.sin(t * 1.1 * p.f + p.ph) * br, by = p.y + Math.cos(t * 0.9 * p.f + p.ph) * br;
       const tg = p.it && p.it.tg && p.it.tg.op > 0.2 ? p.it.tg : null;
       const start = I.rel + ((p.y - I.H * 0.2) / I.H) * STAGGER * 0.7 + p.d * STAGGER * 0.5;
       const q = easeS((t - start) / TRAVEL);
       if (q < 1) moving++;
-      let x, y, w, h, a, sx, sy, sw, sh;
-      const iw = ok ? p.img.naturalWidth : 1, ih = ok ? p.img.naturalHeight : 1, m = Math.min(iw, ih);
+      let x, y, w, h, a;
       if (tg) {
         // a soft curve towards its photograph, growing from a grain into the whole picture
         const bend = Math.sin(Math.PI * q) * size * 3 * (p.d - 0.5);
         x = bx + (tg.x - bx) * q - bend; y = by + (tg.y - by) * q + Math.abs(bend) * 0.5;
-        w = size + (tg.w - size) * q; h = size + (tg.h - size) * q;
-        sw = m + (iw - m) * q; sh = m + (ih - m) * q; sx = (iw - sw) / 2; sy = (ih - sh) / 2;
-        a = 1;
+        w = size + (tg.w - size) * q; h = size + (tg.h - size) * q; a = 1;
       } else {
         // the others sift down and fade, slowly
         x = bx + (p.d - 0.5) * size * 4 * q; y = by + size * (3 + p.f * 5) * q;
-        w = h = size * (1 - 0.3 * q); sw = sh = m; sx = (iw - m) / 2; sy = (ih - m) / 2;
-        a = 1 - easeS(q * 1.15);
+        w = h = size * (1 - 0.3 * q); a = 1 - easeS(q * 1.15);
       }
       if (a <= 0.01) continue;
-      const shown = ok ? Math.min(1, (t - p.seen) / 0.4) : 0;
-      ctx.globalAlpha = a;
-      if (shown < 1) { ctx.fillStyle = "#e4e4e4"; ctx.fillRect(x - w / 2, y - h / 2, w, h); }
-      if (shown > 0) { ctx.globalAlpha = a * shown; ctx.drawImage(p.img, sx, sy, sw, sh, x - w / 2, y - h / 2, w, h); }
+      // the tile from the atlas, then (for the photos that land) the photograph itself takes over on the way
+      const ph = tg && ok ? easeS((q - 0.1) / 0.45) : 0;
+      if (A && p.ai != null && ph < 1) {
+        ctx.globalAlpha = a * atlA;
+        ctx.drawImage(A, (p.ai % M.cols) * T, Math.floor(p.ai / M.cols) * T, T, T, x - w / 2, y - h / 2, w, h);
+      } else if (!A && ph < 1 && I.atlFail && ok) {
+        const iw = p.img.naturalWidth, ih = p.img.naturalHeight, m = Math.min(iw, ih);
+        ctx.globalAlpha = a; ctx.drawImage(p.img, (iw - m) / 2, (ih - m) / 2, m, m, x - w / 2, y - h / 2, w, h);
+      }
+      if (ph > 0) {
+        const iw = p.img.naturalWidth, ih = p.img.naturalHeight, m = Math.min(iw, ih);
+        const sw = m + (iw - m) * q, sh = m + (ih - m) * q;
+        ctx.globalAlpha = a * ph; ctx.drawImage(p.img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x - w / 2, y - h / 2, w, h);
+      }
     }
     ctx.globalAlpha = 1;
     // when every grain has landed, the real photographs take over and the canvas fades away
