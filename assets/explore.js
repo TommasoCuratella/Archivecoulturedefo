@@ -131,13 +131,14 @@
   }
   function driftFrame(dt) {
     const W = stage.clientWidth, H = stage.clientHeight, cx = W / 2, cy = H / 2;
+    const iT = intro ? introClock() : 0;
     if (!driftReady || Math.abs(W - layoutW) > 120 || Math.abs(H - layoutH) > 220) { layout(W, H); driftReady = true; }
     if (!open) {
       if (!drag) panV *= Math.pow(0.08, dt);
       // over a photo or a phrase everything around it slows down, gently (it never stops), and picks up again when you leave
       const target = hovered ? 20 : 54;   // slower, never still
       cruise += (target - cruise) * (1 - Math.exp(-dt / (hovered ? 0.24 : 0.55)));
-      const v = cruise + (drag ? 0 : panV);
+      const v = (cruise + (drag ? 0 : panV)) * (intro ? (intro.swap === Infinity ? 0 : easeIO((iT - intro.swap) / 1.6)) : 1);
       for (const it of items) it.g.X -= v * dt;
     }
     for (const it of items) {
@@ -151,8 +152,124 @@
       const near = Math.max(0, Math.min(1, 1 - (d - 1) / 2));
       const edge = Math.max(0, Math.min(1, Math.min(x + hw, W - (x - hw)) / 90));   // fade in from the right, out to the left
       const op = (d < 0.5 ? (d - 0.2) / 0.3 : 0.45 + 0.55 * near) * edge;
-      place(it, x, y, s * g.k, op, Math.round(near * 1000), s > 0.45 && edge > 0.5);
+      if (intro) introPlace(it, x, y, s * g.k, op, Math.round(near * 1000), s > 0.45 && edge > 0.5, W, H, iT);
+      else place(it, x, y, s * g.k, op, Math.round(near * 1000), s > 0.45 && edge > 0.5);
     }
+
+  }
+
+
+  // intro, after form.community's "f": the asterisk of the Instagram covers (Inter Display) is on the page as soon as
+  // Explore opens, drawn as a loose grain of tiny photographs from the archive. It holds for a moment, alive, then
+  // slowly comes apart: each grain glides, on a soft curve, to the place and size of its photograph in the drift,
+  // while the rest sift down and fade. Drawn on a canvas, so it stays smooth on phones; at the end the real photos
+  // take over exactly where the grains landed. Once per tab (never with reduced motion); ?intro forces it.
+  const AST = [[424,652],[581,652],[567,960],[827,793],[905,929],[630,1070],[905,1211],[827,1349],[567,1182],[581,1490],[424,1490],[439,1182],[179,1349],[100,1211],[375,1070],[100,929],[179,793],[439,960]];
+  const HOLD = 2.8, TRAVEL = 2.4, STAGGER = 1.3;
+  let intro = null;
+  const glyphH = (W, H) => Math.min(W * (W < 640 ? 0.78 : 0.56), H * 0.56);
+  const easeIO = (x) => { x = Math.max(0, Math.min(1, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const easeS = (x) => { x = Math.max(0, Math.min(1, x)); return 0.5 - 0.5 * Math.cos(Math.PI * x); };
+  (function introStart() {
+    const force = /[?&]intro\b/.test(location.search);
+    if (!force && reduceMotion) return;
+    try { if (!force && sessionStorage.getItem("ac-intro")) return; sessionStorage.setItem("ac-intro", "1"); } catch (e) {}
+    const cv = document.createElement("canvas");
+    cv.className = "exp-intro-cv"; cv.setAttribute("aria-hidden", "true");
+    cv.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;z-index:2;pointer-events:none;transition:opacity .7s ease";
+    view.appendChild(cv);
+    const ctx = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
+    const W = stage.clientWidth || innerWidth, H = stage.clientHeight || innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // the asterisk outline, and a loose, even grain of points inside it (no grid, so the edges stay clean)
+    const gh = glyphH(W, H), k = gh / 838, poly = AST.map(([x, y]) => [W / 2 + (x - 502.5) * k, H / 2 - (y - 1071) * k]);
+    const inside = (x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
+    let area = 0; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) area += (poly[j][0] + poly[i][0]) * (poly[j][1] - poly[i][1]); area = Math.abs(area / 2);
+    const size = Math.max(6, gh * (W < 640 ? 0.03 : 0.026));
+    const want = Math.min(W < 640 ? 360 : 620, Math.round((area * 0.62) / (size * size)));
+    const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const rnd = mulberry32(2027), P = [], minD = size * 0.92, cell = new Map(), key = (i, j) => i * 100003 + j;
+    for (let tries = 0; tries < want * 60 && P.length < want; tries++) {
+      const x = x0 + rnd() * (x1 - x0), y = y0 + rnd() * (y1 - y0);
+      if (!inside(x, y)) continue;
+      const ci = Math.floor(x / minD), cj = Math.floor(y / minD);
+      let near = false;
+      for (let a = -1; a <= 1 && !near; a++) for (let b = -1; b <= 1 && !near; b++) {
+        const q = cell.get(key(ci + a, cj + b)); if (q && Math.abs(q.x - x) < minD && Math.abs(q.y - y) < minD) near = true;
+      }
+      if (near) continue;
+      const pt = { x, y, ph: rnd() * 6.28, f: 0.7 + rnd() * 0.6, d: rnd(), img: null, tg: null, seen: 0 };
+      cell.set(key(ci, cj), pt); P.push(pt);
+    }
+    intro = { cv, ctx, W, H, size, P, t0: performance.now(), rel: Infinity, swap: Infinity, done: false };
+    const skip = () => { if (intro && intro.rel === Infinity && intro.ready) intro.rel = Math.max(0.3, (performance.now() - intro.t0) / 1000); };
+    view.addEventListener("pointerdown", skip, { once: true });
+    requestAnimationFrame(introDraw);
+  })();
+  // once the archive is in: give every grain a photograph, and the first ones the photographs of the drift
+  function setupIntro() {
+    if (!intro) return;
+    const photos = items.filter((it) => it.kind === "photo");
+    if (!photos.length || !intro.P.length) { intro.cv.remove(); intro.done = true; intro = null; view.classList.remove("exp-intro"); return; }
+    const rnd = mulberry32(7), order = intro.P.slice().sort(() => rnd() - 0.5);
+    const pool = photos.slice().sort(() => rnd() - 0.5);
+    order.forEach((p, i) => { const it = pool[i % pool.length]; p.it = i < pool.length ? it : null; p.img = it.el.querySelector("img"); });
+    photos.forEach((it) => { const im = it.el.querySelector("img"); im.loading = "eager"; });
+    intro.ready = true;
+  }
+  function introClock() { return (performance.now() - intro.t0) / 1000; }
+  function introDraw(now) {
+    if (!intro || intro.done) return;
+    const I = intro, t = (now - I.t0) / 1000, { ctx, W, H, size, P } = I;
+    // the release waits for the photos (most of them) and never comes later than 5 s
+    if (I.rel === Infinity && I.ready) {
+      const loaded = P.filter((p) => p.img && p.img.complete && p.img.naturalWidth).length;
+      if ((t > HOLD && loaded >= P.length * 0.8) || t > 5) I.rel = Math.max(t, HOLD);
+    }
+    ctx.clearRect(0, 0, W, H);
+    let moving = 0;
+    for (const p of P) {
+      const ok = p.img && p.img.complete && p.img.naturalWidth;
+      if (ok && !p.seen) p.seen = t;
+      // alive while it holds: each grain breathes on its own, by a pixel or two
+      const bx = p.x + Math.sin(t * 1.1 * p.f + p.ph) * 1.4, by = p.y + Math.cos(t * 0.9 * p.f + p.ph) * 1.4;
+      const tg = p.it && p.it.tg && p.it.tg.op > 0.2 ? p.it.tg : null;
+      const start = I.rel + ((p.y - I.H * 0.2) / I.H) * STAGGER * 0.7 + p.d * STAGGER * 0.5;
+      const q = easeS((t - start) / TRAVEL);
+      if (q < 1) moving++;
+      let x, y, w, h, a, sx, sy, sw, sh;
+      const iw = ok ? p.img.naturalWidth : 1, ih = ok ? p.img.naturalHeight : 1, m = Math.min(iw, ih);
+      if (tg) {
+        // a soft curve towards its photograph, growing from a grain into the whole picture
+        const bend = Math.sin(Math.PI * q) * size * 3 * (p.d - 0.5);
+        x = bx + (tg.x - bx) * q - bend; y = by + (tg.y - by) * q + Math.abs(bend) * 0.5;
+        w = size + (tg.w - size) * q; h = size + (tg.h - size) * q;
+        sw = m + (iw - m) * q; sh = m + (ih - m) * q; sx = (iw - sw) / 2; sy = (ih - sh) / 2;
+        a = 1;
+      } else {
+        // the others sift down and fade, slowly
+        x = bx + (p.d - 0.5) * size * 4 * q; y = by + size * (3 + p.f * 5) * q;
+        w = h = size * (1 - 0.3 * q); sw = sh = m; sx = (iw - m) / 2; sy = (ih - m) / 2;
+        a = 1 - easeS(q * 1.15);
+      }
+      if (a <= 0.01) continue;
+      const shown = ok ? Math.min(1, (t - p.seen) / 0.4) : 0;
+      ctx.globalAlpha = a;
+      if (shown < 1) { ctx.fillStyle = "#e4e4e4"; ctx.fillRect(x - w / 2, y - h / 2, w, h); }
+      if (shown > 0) { ctx.globalAlpha = a * shown; ctx.drawImage(p.img, sx, sy, sw, sh, x - w / 2, y - h / 2, w, h); }
+    }
+    ctx.globalAlpha = 1;
+    // when every grain has landed, the real photographs take over and the canvas fades away
+    if (I.rel !== Infinity && moving === 0 && I.swap === Infinity) { I.swap = t; I.cv.style.opacity = "0"; }
+    if (t > I.swap + 1.7) { I.done = true; I.cv.remove(); intro = null; view.classList.remove("exp-intro"); return; }
+    requestAnimationFrame(introDraw);
+  }
+  // while the intro runs, the drift is laid out but held still and hidden; it remembers where each photo will be
+  function introPlace(it, x, y, sc, op, z, live, W, H, t) {
+    if (it.kind === "photo") { const im = it.el.querySelector("img"); it.tg = { x, y, w: im.width * sc, h: im.height * sc, op }; }
+    const k = intro.swap === Infinity ? 0 : easeIO((t - intro.swap) / 0.6);
+    place(it, x, y, sc, op * k, z, live && k > 0.95);
   }
 
   function fullOf(it) {
@@ -178,7 +295,7 @@
     if (!open) driftFrame(dt);   // while a photo or phrase is open the archive behind it stands still: nothing to redraw under the blur
     if (running) raf = requestAnimationFrame(frame);
   }
-  function start() { if (!built) build(); if (!running) { running = true; last = 0; raf = requestAnimationFrame(frame); } }
+  function start() { if (!built) { build(); setupIntro(); } if (!running) { running = true; last = 0; raf = requestAnimationFrame(frame); } }
 
   const setHint = () => { if (hint) hint.textContent = HINTS[lang()]; };
   stage.dataset.mode = "drift"; setHint();
@@ -373,6 +490,7 @@
 
   fetch("/assets/archive.json").then((r) => r.json()).then((d) => { DATA = d; start(); }).catch(() => {
     if (hint) hint.textContent = lang() === "it" ? "Archivio non disponibile." : "The archive could not be loaded.";
+    if (intro) { intro.cv.remove(); intro.done = true; intro = null; view.classList.remove("exp-intro"); }
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) { running = false; cancelAnimationFrame(raf); } else if (built) start();
