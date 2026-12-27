@@ -1067,3 +1067,30 @@ body:has(main.index) .foot .bf-name, body:has(main.about) .foot .bf-name { color
 .nl-what li span { text-transform: none; letter-spacing: .02em; }
 .nl-what li b { font-weight: 400; font-size: var(--fs-ui); letter-spacing: var(--tr-ui); text-transform: uppercase; }
 @media (max-width: 639px) { .nl-what li { grid-template-columns: 1fr; gap: 2px; } }
+
+/* lookbook with five looks: three above, two centred below */
+.lb-grid.lb-5 { grid-template-columns: repeat(6, 1fr); }
+.lb-grid.lb-5 > li { grid-column: span 2; }
+.lb-grid.lb-5 > li:nth-child(4) { grid-column: 2 / span 2; }
+.lb-grid.lb-5 > li:nth-child(5) { grid-column: 4 / span 2; }
+@media (max-width: 759px) {
+  .lb-grid.lb-5 { grid-template-columns: repeat(4, 1fr); }
+  .lb-grid.lb-5 > li, .lb-grid.lb-5 > li:nth-child(4) { grid-column: span 2; }
+  .lb-grid.lb-5 > li:nth-child(5) { grid-column: 2 / span 2; }
+}
+/* lookbook credits: each list of names stays on one line on wide screens */
+@media (min-width: 900px) { .lookbook-page .sh-credits { max-width: none; } .lookbook-page .sh-credits dd { white-space: nowrap; } }
+/* lightbox controls: no focus box when moving with the arrows; keyboard focus shows as ink colour */
+.lb-close:focus, .lb-prev:focus, .lb-next:focus, .lv-close:focus, .lv-prev:focus, .lv-next:focus { outline: none; }
+.lb-close:focus-visible, .lb-prev:focus-visible, .lb-next:focus-visible, .lv-close:focus-visible, .lv-prev:focus-visible, .lv-next:focus-visible { outline: none; color: var(--ink); }
+/* the grey line under a title starts with the name, not with the asterisk ("* " = 2 characters of the title font) */
+.art-title .art-sub { padding-left: calc(2 * (.6em + var(--tr-title))); padding-left: calc(2 * (.6 * var(--fs-title) + .26 * var(--fs-title))); }
+/* photographer portraits on desktop: centred, never taller than the screen */
+.rv-portrait .slide img { width: auto; max-height: calc(100vh - 320px); max-height: calc(100dvh - 320px); }
+/* photographer portraits on phones: white margins at the sides, whole photo at full column width */
+@media (max-width: 759px) {
+  .rv-portrait { padding-left: var(--gut); padding-right: var(--gut); }
+  .rv-portrait .track { width: 100% !important; height: auto !important; }
+  .rv-portrait .slide { width: 100%; }
+  .rv-portrait .slide img, .rv-portrait .slide img[style*="--r"] { width: 100%; max-width: 100%; height: auto; max-height: none; }
+}
