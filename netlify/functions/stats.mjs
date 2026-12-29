@@ -68,6 +68,11 @@ export default async (req) => {
     }
     D.perDay.unshift(row);                                          // oldest → newest
   });
+  // reading: for each page, [seconds in view, percent of the text reached] of every visit
+  D.reads = {};
+  const rs = getStore("reads");
+  for (let i = 0; i < days; i += 20) for (const { blobs } of await Promise.all(list.slice(i, Math.min(i + 20, days)).map((day) => rs.list({ prefix: day + "/" }))))
+    for (const b of blobs) { const k = b.key.split("/"); let p = k[1]; try { p = decodeURIComponent(p); } catch (e) {} if (p.length > 1) p = p.replace(/\/$/, ""); (D.reads[p] || (D.reads[p] = [])).push([+k[2], +k[3]]); }
   if (span > days) D.prev = { v: pv, a: pa };
   D.names = NAMES;
   const json = JSON.stringify(D).replace(/</g, "\\u003c");

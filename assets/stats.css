@@ -185,3 +185,8 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-si
   .heat{grid-template-columns:26px repeat(24,1fr);gap:1px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.kpis.stay { grid-template-columns: repeat(3, 1fr); margin: 0 0 28px; }
+.kpis.stay .n { white-space: nowrap; }
+@media (max-width: 700px) { .kpis.stay { grid-template-columns: 1fr; } }
+.me { margin: 40px 0 0; font-size: 12px; } .me button { font: inherit; padding: 10px 0; margin-left: 10px; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; color: inherit; }

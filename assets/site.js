@@ -858,6 +858,8 @@
 (() => {
   try {
     if (!/(^|\.)archivecoulture\.com$/.test(location.hostname)) return;
+    // our own phones and computers are left out: opening /stats once on a device marks it
+    try { if (localStorage.getItem("ac-me") === "1") return; } catch (e) {}
     const q = new URLSearchParams(location.search);
     const data = JSON.stringify({ p: location.pathname, r: document.referrer, s: q.get("utm_source") || "", c: q.get("utm_campaign") || "" });
     if (!(navigator.sendBeacon && navigator.sendBeacon("/api/hit", data))) fetch("/api/hit", { method: "POST", body: data, keepalive: true }).catch(() => {});
@@ -866,6 +868,17 @@
       ["utm_source", "utm_medium", "utm_campaign"].forEach((k) => q.delete(k));
       history.replaceState(history.state, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
     }
+    // how long the page stayed in view and how far down the text was read: sent once, when the visitor leaves
+    const text = document.querySelector(".story"); let secs = 0, far = 0, sent = false;
+    const look = () => { const r = text ? text.getBoundingClientRect() : null, d = document.documentElement;
+      const k = r && r.height ? (innerHeight - r.top) / r.height : (scrollY + innerHeight) / d.scrollHeight;
+      far = Math.max(far, Math.min(1, Math.max(0, k))); };
+    addEventListener("scroll", look, { passive: true }); look();
+    setInterval(() => { if (!document.hidden) secs++; }, 1000);
+    const leave = () => { if (sent || !navigator.sendBeacon) return; sent = true;
+      navigator.sendBeacon("/api/hit", JSON.stringify({ t: "read", p: location.pathname, n: Math.min(secs, 1800), d: Math.floor(far * 4) * 25 })); };
+    addEventListener("pagehide", leave);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) leave(); });
   } catch (e) {}
 })();
 
@@ -909,5 +922,5 @@
 })();
 
 
-/* newsletter: line at the end of articles + the once-only notice */
-(() => { const me = document.querySelector('script[src*="site.js"]'), s = document.createElement("script"); s.src = me ? me.src.replace(/site\.js.*$/, "newsletter.js") : "/assets/newsletter.js"; s.defer = true; document.head.appendChild(s); })();
+/* newsletter; suggested article on the home (onward.js) */
+["newsletter.js", "onward.js"].forEach((f) => { const me = document.querySelector('script[src*="site.js"]'), s = document.createElement("script"); s.src = me ? me.src.replace(/site\.js.*$/, f) : "/assets/" + f; s.defer = true; document.head.appendChild(s); });
