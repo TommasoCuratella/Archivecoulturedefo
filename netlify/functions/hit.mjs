@@ -36,6 +36,12 @@ export default async (req) => {
   const page = String(d.p || "/").split(/[?#]/)[0].slice(0, 120);
   if (!page.startsWith("/")) return new Response(null, { status: 400 });
   const day = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" });   // 2026-11-27
+  // time on the page and how far it was read (sent when the visitor leaves): day / page / seconds / percent / id
+  if (d.t === "read") {
+    const n = Math.max(0, Math.min(1800, Math.round(+d.n || 0))), far = [0, 25, 50, 75, 100].includes(+d.d) ? +d.d : 0;
+    await getStore("reads").set([day, encodeURIComponent(page), n, far, Date.now().toString(36) + Math.random().toString(36).slice(2, 8)].join("/"), "");
+    return new Response(null, { status: 204 });
+  }
   const key = [day, source(d, ua), slug(d.c) || "-", encodeURIComponent(page),
                Date.now().toString(36) + Math.random().toString(36).slice(2, 8)].join("/");
   await getStore("visits").set(key, "");

@@ -1103,3 +1103,10 @@ body:has(main.index) .foot .bf-name, body:has(main.about) .foot .bf-name { color
   .rv-portrait .slide { width: 100%; }
   .rv-portrait .slide img, .rv-portrait .slide img[style*="--r"] { width: 100%; max-width: 100%; height: auto; max-height: none; }
 }
+
+/* ---------- home: the article we are talking about now, under the logo ---------- */
+.home-now { position: fixed; z-index: 5; left: 50%; top: calc(50% + 124px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2 * var(--gut)); padding: 10px 12px; text-align: center; color: var(--ink); text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg); }
+.home-now .w, .home-now .t { display: block; }
+.home-now .w { color: var(--muted); } .home-now .t { line-height: 1.6; text-wrap: balance; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+@media (hover: hover) { .home-now:hover .t { color: var(--muted); } }
+@media (max-height: 520px) { .home-now { display: none; } }

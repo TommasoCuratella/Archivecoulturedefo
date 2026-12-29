@@ -21,7 +21,17 @@
   /* titles and pictures come from the site itself */
   let arch = [];
   try { arch = await (await fetch("assets/archive.json", { cache: "force-cache" })).json(); } catch (e) {}
-  const byRoute = {}; arch.forEach((a) => { byRoute[a.route] = a; });
+  const byRoute = {}; arch.forEach((a) => { byRoute["/" + a.route.replace(/^\//, "").replace(/\.html$/, "")] = a; });
+  /* biographies and runways: name and picture come from their list pages */
+  const bio = {};
+  await Promise.all(["designers.html", "photographers.html", "runways.html"].map(async (f) => { try {
+    new DOMParser().parseFromString(await (await fetch(f, { cache: "force-cache" })).text(), "text/html").querySelectorAll("a[href][data-peek]").forEach((a) => {
+      const r = "/" + a.getAttribute("href").replace(/^\//, "").replace(/\.html$/, "").split(/[?#]/)[0];
+      const im = a.querySelector("img.row-thumb"); bio[r] = (im && im.getAttribute("src")) || a.dataset.peek; });
+  } catch (e) {} }));
+  /* this device is ours: from now on its visits are not counted (site.js reads the same mark) */
+  const ME = { get: () => { try { return localStorage.getItem("ac-me") !== "0"; } catch (e) { return false; } }, set: (v) => { try { localStorage.setItem("ac-me", v ? "1" : "0"); } catch (e) {} } };
+  if (ME.get()) ME.set(true);
   const kinds = { archive: "Article", designers: "Designer", photographers: "Photographer", runways: "Runway", available: "Available" };
   const page = (p) => {
     const a = byRoute[p];
@@ -29,7 +39,7 @@
     if (p === "/") return { title: "Home", kind: "Page" };
     const parts = p.split("/").filter(Boolean);
     if (parts.length === 1) return { title: cap(parts[0]), kind: "Page" };
-    return { title: parts.slice(1).map(cap).join(" — "), kind: kinds[parts[0]] || cap(parts[0]) };
+    return { title: parts.slice(1).map(cap).join(" — "), kind: kinds[parts[0]] || cap(parts[0]), img: bio[p] || bio["/" + parts.slice(0, 2).join("/").replace(/-(interview|portfolio|projects|gallery)$/, "")] };
   };
 
   /* totals */
@@ -135,6 +145,17 @@
   const maxR = Math.max(1, ...reads.slice(0, 10).map((r) => r.v));
   const rank = reads.slice(0, 10).map((r, i) => `<a class="rr" href="${esc(r.p)}"><span class="rk">${String(i + 1).padStart(2, "0")}</span><span class="th">${r.img ? `<img src="${esc(r.img.replace(/^\//, ""))}" alt="" loading="lazy">` : ""}</span><span class="tt"><span class="t">${esc(r.title)}</span><span class="k mut">${esc(r.kind)} · ${pct(r.e, r.v)}% arrived straight here</span><span class="bar"><b data-w="${r.v * 100 / maxR}"></b></span></span><span class="vn">${fmtN(r.v)}<small>views</small></span></a>`).join("") || '<p class="empty">Nothing yet.</p>';
 
+  /* ---------- how long they stay ---------- */
+  const R0 = D.reads || {}, all = Object.values(R0).flat();
+  const med = (l) => { const s = l.map((x) => x[0]).sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : 0; };
+  const mmss = (s) => s < 60 ? s + " s" : Math.floor(s / 60) + " min " + String(s % 60).padStart(2, "0");
+  const share = (l, f) => pct(l.filter(f).length, l.length);
+  const stay = Object.entries(R0).map(([p, l]) => ({ ...page(p), p, l })).filter((x) => x.kind !== "Page").sort((a, b) => b.l.length - a.l.length).slice(0, 10);
+  const stayTop = Math.max(1, ...stay.map((x) => med(x.l)));
+  const stayHTML = all.length ? `<div class="kpis stay"><div class="kpi"><span class="l up mut">Usual time on a page</span><span class="n">${mmss(med(all))}</span></div><div class="kpi"><span class="l up mut">Leave within 10 seconds</span><span class="n">${share(all, (x) => x[0] < 10)}%</span></div><div class="kpi"><span class="l up mut">Read an article to the end</span><span class="n">${share(stay.flatMap((x) => x.l), (x) => x[1] >= 100)}%</span></div></div>
+   <div class="rank">${stay.map((r, i) => `<a class="rr" href="${esc(r.p)}"><span class="rk">${String(i + 1).padStart(2, "0")}</span><span class="th">${r.img ? `<img src="${esc(r.img.replace(/^\//, ""))}" alt="" loading="lazy">` : ""}</span><span class="tt"><span class="t">${esc(r.title)}</span><span class="k mut">${esc(r.kind)} · ${share(r.l, (x) => x[1] >= 100)}% read to the end</span><span class="bar"><b data-w="${med(r.l) * 100 / stayTop}"></b></span></span><span class="vn">${mmss(med(r.l))}</span></a>`).join("")}</div>`
+   : '<p class="empty">Nothing yet: it starts counting from the day this went online.</p>';
+
   /* ---------- stories, posts, bio ---------- */
   const campList = camps.map((c) => {
     const pts = days.map((d) => d.c[c.k] || 0), first = days.find((d) => d.c[c.k]);
@@ -170,13 +191,18 @@
   ${callout}</section>
 </div>
 <section class="rv"><div class="sh"><h2>What they read</h2><p>Top ${Math.min(10, reads.length)} pages by views</p></div><div class="rank">${rank}</div></section>
+<section class="rv"><div class="sh"><h2>How long they stay</h2><p>Time in view, and how much of the text they reach</p></div>${stayHTML}</section>
 <section class="rv"><div class="sh"><h2>Stories, posts, bio</h2><p>Visits from each tagged link, day by day</p></div><div class="camps">${campList}</div></section>
 <details><summary class="up">All pages, one by one</summary><table class="pt"><tr><th>Page</th><th class="n">Views</th><th class="n">Arrived here first</th><th class="n">Main source</th></tr>${table}</table></details>
+<p class="me"><span id="me-t"></span> <button type="button" id="me-b"></button></p>
 <footer>Europe/Rome time · counted only on archivecoulture.com · no cookies, no personal data · “from outside” = arrivals, not clicks inside the site</footer>`;
   root.removeAttribute("aria-busy");
+  const meT = document.getElementById("me-t"), meB = document.getElementById("me-b");
+  const meShow = () => { const on = ME.get(); meT.textContent = on ? "* Your visits from this device are not counted." : "* Your visits from this device are counted."; meB.textContent = on ? "Count them" : "Do not count them"; };
+  meB.addEventListener("click", () => { ME.set(!ME.get()); meShow(); }); meShow();
 
   /* numbers count up, sections come in when they reach the screen */
-  root.querySelectorAll(".kpi .n").forEach((el) => {
+  root.querySelectorAll(".kpi .n[data-n]").forEach((el) => {
     const to = +el.dataset.n, dec = +el.dataset.dec || 0, show = (v) => { el.textContent = dec ? v.toFixed(dec) : fmtN(v); };
     if (reduce) return show(to);
     const t0 = performance.now(), run = (t) => { const k = Math.min(1, (t - t0) / 1400); show(to * (1 - Math.pow(1 - k, 4))); if (k < 1) requestAnimationFrame(run); };
