@@ -501,7 +501,11 @@
     const norm = (t) => (t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
     const rows = $$(".row", rowsEl).map((li) => ({ li, text: norm(li.textContent + " " + li.dataset.title) }));
     rows.forEach((r, i) => r.li.style.setProperty("--i", i));
+    // the staggered entrance is for opening the page: once you start clicking, the filtered list shows at once
+    document.addEventListener("click", () => rowsEl.classList.add("quick"), { once: true, capture: true });
     let cat = "all", full = null, onlyDesigner = "";
+    const rf = { brand: "", year: "" };                     // Runways: by brand, by year of the show, or both together
+    const rfOf = (li) => ({ brand: (li.dataset.title || "").split(" - ")[0].trim(), year: String(parseInt(li.dataset.order, 10) || "") });
     const loadFull = () => {
       if (full) return full;
       full = fetch("/assets/archive.json").then((r) => r.json()).then((data) => {
@@ -519,7 +523,9 @@
         // from a designer's page: only that designer's own articles (by their credits), not every text that names them
         const byDesigner = onlyDesigner && norm(input.value).trim() === onlyDesigner;
         const inCat = cat === "all" || r.li.dataset.cat === cat || (cat === "runway" && r.li.dataset.sub === "runway");
-        const ok = inCat && (byDesigner ? norm(r.li.dataset.designer) === onlyDesigner : words.every((w) => r.text.includes(w)));
+        const v = cat === "runway" ? rfOf(r.li) : null;
+        const inShow = !v || ((!rf.brand || v.brand === rf.brand) && (!rf.year || v.year === rf.year));
+        const ok = inCat && inShow && (byDesigner ? norm(r.li.dataset.designer) === onlyDesigner : words.every((w) => r.text.includes(w)));
         r.ok = ok; if (ok) shown++;
       }
       none.hidden = shown > 0;
@@ -598,13 +604,39 @@
     $$("[data-sort]").forEach((b) => b.addEventListener("click", () => sort(b.dataset.sort)));
     // categories stay folded away: they appear only when "Category" is clicked.
     // First level: All / Fashion / Art / Designers → / Photographers →. Fashion opens its own line (All / Fashion / Runways);
-    // All brings the first level back; Runways adds "Filter by brand →" (the brand index)
+    // All brings the first level back; Runways adds "Filter by Brand / Year"
     const catBtns = $$("button[data-cat]"), catToggle = $(".seg-toggle"), catOpts = $("#cats"), catCur = $(".seg-cur");
     const lvRoot = $('.cat-lv[data-lv="root"]'), lvFashion = $('.cat-lv[data-lv="fashion"]'), catBrand = $(".cat-brand");
     const inFashion = () => cat === "fashion" || cat === "runway";
+    // the lists are read from the shows on the page, so a new show brings its own brand and year.
+    // A choice with no show for the other filter stays visible but cannot be picked
+    const shows = rows.filter((r) => r.li.dataset.sub === "runway").map((r) => rfOf(r.li));
+    const paintRf = (open) => {
+      if (!catBrand) return;
+      ["brand", "year"].forEach((k) => {
+        const other = k === "brand" ? "year" : "brand", box = $("#rf-" + k), t = $(`.rf-t[data-rf="${k}"]`), n = $(".rf-n", t);
+        n.dataset.base = n.dataset.base || n.innerHTML;
+        n.innerHTML = rf[k] || n.dataset.base;
+        t.classList.toggle("on", !!rf[k]);
+        t.setAttribute("aria-expanded", String(open === k));
+        box.hidden = open !== k;
+        const all = [...new Set(shows.map((x) => x[k]).filter(Boolean))].sort();
+        box.innerHTML = ['<button type="button" data-v="" aria-pressed="' + !rf[k] + '"><span data-l="en">All</span><span data-l="it" lang="it">Tutti</span></button>',
+          ...all.map((v) => `<button type="button" data-v="${v}" aria-pressed="${v === rf[k]}"${shows.some((x) => x[k] === v && (!rf[other] || x[other] === rf[other])) ? "" : " disabled"}>${v}</button>`)].join(" / ");
+      });
+      $(".rf-clear", catBrand).hidden = !(rf.brand || rf.year);
+    };
+    if (catBrand) catBrand.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.rf) { paintRf(b.getAttribute("aria-expanded") === "true" ? "" : b.dataset.rf); return; }
+      const back = b.classList.contains("rf-clear") ? "brand" : b.closest(".rf-opts").id.slice(3);
+      if (b.classList.contains("rf-clear")) rf.brand = rf.year = ""; else rf[back] = b.dataset.v;
+      paintRf(""); filter();
+      $(`.rf-t[data-rf="${back}"]`).focus({ preventScroll: true });
+    });
     const setLevel = () => {
       if (lvRoot && lvFashion) { lvRoot.hidden = inFashion(); lvFashion.hidden = !inFashion(); }
-      if (catBrand) catBrand.hidden = cat !== "runway";
+      if (catBrand) { catBrand.hidden = cat !== "runway"; if (cat !== "runway") { rf.brand = rf.year = ""; } paintRf(""); }
       catBtns.forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.cat === cat)));
     };
     const setCats = (open) => {
