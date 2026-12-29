@@ -922,5 +922,5 @@
 })();
 
 
-/* newsletter; suggested article on the home (onward.js) */
+/* newsletter form at the end of articles; "Read next" and the article shown on the home (onward.js) */
 ["newsletter.js", "onward.js"].forEach((f) => { const me = document.querySelector('script[src*="site.js"]'), s = document.createElement("script"); s.src = me ? me.src.replace(/site\.js.*$/, f) : "/assets/" + f; s.defer = true; document.head.appendChild(s); });
