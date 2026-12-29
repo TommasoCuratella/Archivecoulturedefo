@@ -602,6 +602,7 @@ body:has(.notice-fixed) main { padding-bottom: 110px; }
 .js .page .tools, .js .page .show, .js .page .lost-text { animation-delay: 190ms; }
 .js .page .art-body, .js .page .letters, .js .page .lost-links { animation-delay: 260ms; }
 .js .page .rows .row { animation: rise .6s var(--ease-out) both; animation-delay: calc(240ms + var(--i, 0) * 55ms); }
+.js .page .rows.quick .row { animation-duration: .25s; animation-delay: 0s; }
 .js .home .hud, .js .explore .hud, .js .memory .hud { animation: fade .9s ease-out backwards; animation-delay: .2s; }   /* backwards: once in, the corners can still fade out (Explore hides them when something is open) */
 
 /* photographs arrive as they come into view: they lift and sharpen */
@@ -732,7 +733,15 @@ body:has(main.article:not(.about)) .foot .foot-l { display: none; }
 .seg-cat .seg-opts[hidden] { display: none; }
 .cat-lv, .cat-brand { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 .55em; }
 .cat-lv[hidden], .cat-brand[hidden] { display: none; }
-.cat-brand a { color: var(--ink); }
+.cat-brand { flex-direction: column; align-items: flex-start; gap: 6px; }
+.rf-line, .rf-opts { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 .55em; }
+.rf-opts[hidden], .rf-clear[hidden] { display: none; }
+.seg .rf-t { color: var(--ink); }
+.rf-t::after { content: " +"; color: var(--muted); }
+.rf-t[aria-expanded="true"]::after { content: " \2013"; }
+.rf-t.on { text-decoration: underline; text-underline-offset: .35em; text-decoration-thickness: 1px; }
+.rf-clear { margin-left: .8em; }
+.rf-opts button:disabled { opacity: .35; cursor: default; }
 .page-lead { margin: -20px 0 36px; }
 .page-lead .xref { color: var(--ink); }
 .page-title .art-sub { font-weight: 400; }
