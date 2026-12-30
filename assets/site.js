@@ -523,6 +523,7 @@
     rows.forEach((r, i) => r.li.style.setProperty("--i", i));
     // the staggered entrance is for opening the page: once you start clicking, the filtered list shows at once
     document.addEventListener("click", () => rowsEl.classList.add("quick"), { once: true, capture: true });
+    const total = rows.filter((r) => !r.li.dataset.only).length;
     let cat = "all", full = null, onlyDesigner = "";
     const rf = { brand: "", year: "" };                     // Runways: by brand, by year of the show, or both together
     const rfOf = (li) => ({ brand: (li.dataset.title || "").split(" - ")[0].trim(), year: String(parseInt(li.dataset.order, 10) || "") });
@@ -542,7 +543,8 @@
       for (const r of rows) {
         // from a designer's page: only that designer's own articles (by their credits), not every text that names them
         const byDesigner = onlyDesigner && norm(input.value).trim() === onlyDesigner;
-        const inCat = cat === "all" || r.li.dataset.cat === cat || (cat === "runway" && r.li.dataset.sub === "runway");
+        const inCat = (!r.li.dataset.only || r.li.dataset.only === cat)   // data-only: a show listed in Runways alone (its article is already in the list)
+          && (cat === "all" || r.li.dataset.cat === cat || (cat === "runway" && r.li.dataset.sub === "runway"));
         const v = cat === "runway" ? rfOf(r.li) : null;
         const inShow = !v || ((!rf.brand || v.brand === rf.brand) && (!rf.year || v.year === rf.year));
         const ok = inCat && inShow && (byDesigner ? norm(r.li.dataset.designer) === onlyDesigner : words.every((w) => r.text.includes(w)));
@@ -553,7 +555,7 @@
       const pl = $("a[data-propose]", none);
       if (pl) { pl.dataset.base = pl.dataset.base || pl.getAttribute("href"); const v = input.value.trim(); pl.href = pl.dataset.base + (v ? "?q=" + encodeURIComponent(v) : ""); }
       countEl.textContent = words.length || cat !== "all"
-        ? (lang() === "it" ? `${shown} di ${rows.length}` : `${shown} of ${rows.length}`) : "";
+        ? (lang() === "it" ? `${shown} di ${total}` : `${shown} of ${total}`) : "";
       // a new search or category starts again from the first page
       if (!keepPage) page = 1;
       keepPage = false;
