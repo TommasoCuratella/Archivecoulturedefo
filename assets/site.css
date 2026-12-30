@@ -809,7 +809,9 @@ body:has(main.article:not(.about)) .foot .foot-l { display: none; }
 /* a whole film from a link: clean, like the films in the articles; a hairline shows where you are */
 .fl-wrap { display: flex; flex-direction: column; align-items: stretch; gap: 10px; max-width: calc(100vw - 140px); }
 .film-long video { width: 100%; height: auto; max-width: none; max-height: none; background: #000; cursor: pointer; }
-.fl-bar { position: relative; height: 13px; cursor: pointer; }
+.fl-bar { position: relative; height: 13px; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; }
+.fl-bar::after { content: ""; position: absolute; left: 0; right: 0; top: -10px; bottom: -14px; }   /* easier to catch with a finger */
+.fl-bar.wait .fl-fill { opacity: .45; transition: opacity .2s ease .25s; }   /* only if the picture takes a moment to arrive */
 .fl-bar::before, .fl-fill { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 1px; background: var(--line, #ddd); }
 .fl-fill { background: var(--ink); transform-origin: 0 50%; transform: scaleX(0); }
 .fl-row { display: flex; justify-content: space-between; gap: 24px; color: var(--muted); font-size: var(--fs-ui); letter-spacing: var(--tr-ui); text-transform: uppercase; }

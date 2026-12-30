@@ -249,13 +249,33 @@
     requestAnimationFrame(() => box.classList.remove("fade"));
     cls.focus({ preventScroll: true });
     const mmss = (t) => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
-    v.addEventListener("timeupdate", () => {
-      if (!v.duration) return;
-      fill.style.transform = "scaleX(" + (v.currentTime / v.duration).toFixed(4) + ")";
-      time.textContent = mmss(v.currentTime) + " / " + mmss(v.duration);
+    // moving along the film: the line and the time follow the hand at once, the picture catches up as soon as it can.
+    // Only the last point asked for counts, so going back and forth never piles up requests
+    let want = null, drag = false;
+    const show = (t) => {
+      fill.style.transform = "scaleX(" + Math.min(1, t / v.duration).toFixed(4) + ")";
+      time.textContent = mmss(t) + " / " + mmss(v.duration);
+    };
+    const loaded = (t) => { for (let i = 0; i < v.buffered.length; i++) if (t >= v.buffered.start(i) && t <= v.buffered.end(i)) return true; return false; };
+    const send = () => {
+      if (want === null || v.seeking) return;
+      const t = want; want = null;
+      // a part not downloaded yet: the nearest whole picture is enough, it arrives much sooner than the exact one
+      if (v.fastSeek && (drag || !loaded(t)) && Math.abs(t - v.currentTime) > 12) v.fastSeek(t); else v.currentTime = t;
+    };
+    const go = (t) => { if (!v.duration) return; want = Math.max(0, Math.min(v.duration - .1, t)); show(want); send(); };
+    v.addEventListener("seeking", () => bar.classList.add("wait"));
+    v.addEventListener("seeked", () => { if (want !== null) send(); else { bar.classList.remove("wait"); if (!drag) show(v.currentTime); } });
+    v.addEventListener("timeupdate", () => { if (v.duration && !drag && !v.seeking && want === null) show(v.currentTime); });
+    const at = (e) => { const r = bar.getBoundingClientRect(); go((e.clientX - r.left) / r.width * v.duration); };
+    bar.addEventListener("pointerdown", (e) => { if (e.button) return; drag = true; try { bar.setPointerCapture(e.pointerId); } catch (x) {} at(e); });
+    bar.addEventListener("pointermove", (e) => { if (drag) at(e); });
+    const drop = () => { drag = false; };
+    bar.addEventListener("pointerup", drop); bar.addEventListener("pointercancel", drop);
+    bar.addEventListener("keydown", (e) => {
+      const from = want !== null ? want : v.currentTime;
+      if (e.key === "ArrowRight") go(from + 10); else if (e.key === "ArrowLeft") go(from - 10); else return; e.preventDefault();
     });
-    bar.addEventListener("click", (e) => { const r = bar.getBoundingClientRect(); if (v.duration) v.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * v.duration; });
-    bar.addEventListener("keydown", (e) => { if (!v.duration) return; if (e.key === "ArrowRight") v.currentTime += 10; else if (e.key === "ArrowLeft") v.currentTime -= 10; else return; e.preventDefault(); });
     v.addEventListener("click", () => { held = true; v.paused ? v.play() : v.pause(); });
     snd.addEventListener("click", () => { v.muted = !v.muted; snd.setAttribute("aria-pressed", String(!v.muted)); snd.innerHTML = SOUND(!v.muted); });
     const shut = () => {

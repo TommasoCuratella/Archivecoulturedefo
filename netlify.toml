@@ -4,3 +4,50 @@
 # Netlify's secret scan flags it as "likely secret", so it is excluded here by value.
 [build.environment]
   SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES = "AIzaSyDCnAWup6HLJilcsHevi7MJpfmQIOaXmCQ"
+
+# Films: parts already watched stay in the browser for a day, so going back is immediate.
+# One exact path per film: Netlify reads "*.mp4" as "everything", pages included.
+[[headers]]
+  for = "/images/a-f-vandevorst-dreaming-arnhem-2011/wax.mp4"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+[[headers]]
+  for = "/images/a-f-vandevorst-dreaming-ss-1999/dreaming.mp4"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+[[headers]]
+  for = "/images/jurgi-persoons-clothes-on-display/ss2001.mp4"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+[[headers]]
+  for = "/images/laura-enrico-eclipse/eclipse.mp4"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+[[headers]]
+  for = "/images/mina-calori-the-soaring-of-the-simorgh-2026/film.mp4"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+[[headers]]
+  for = "/images/mina-calori-the-soaring-of-the-simorgh-2026/runway.mp4"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+[[headers]]
+  for = "/images/runway-ann-demeulemeester-spring-summer-1998/runway.mp4"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+[[headers]]
+  for = "/images/runway-dior-homme-autumn-winter-2002/runway.mp4"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+[[headers]]
+  for = "/images/runway-dior-homme-autumn-winter-2004/runway.mp4"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+[[headers]]
+  for = "/images/runway-number-nine-spring-summer-2001/runway.mp4"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+[[headers]]
+  for = "/images/shal7low-i-can-breathe-yet/film.mp4"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
