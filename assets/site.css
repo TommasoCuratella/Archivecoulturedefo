@@ -940,6 +940,9 @@ body:has(main [data-runways]) .brand-fixed { display: none !important; }
 main.article > .art-meta { grid-column: 1 / -1; align-self: flex-start; justify-self: start; margin: 128px 0 0; padding: 0 var(--gut) 24px; }
 @media (max-width: 959px) { .article.column > .art-meta { order: 4; margin-top: 96px; } }
 body:has(main.article:not(.about) > .art-meta) .foot { display: none; }
+/* pages with one central column: the date sits in that column, under the credits */
+main.article .art-meta.in-col { margin: 64px 0 0; padding: 0; }
+body:has(main.article:not(.about) .art-meta.in-col) .foot { display: none; }
 
 /* the shooting: rows of photographs of the same height, portrait and landscape mixed */
 .lookbook-page .sh-link { margin-top: 44px; }
@@ -957,6 +960,9 @@ body:has(main.article:not(.about) > .art-meta) .foot { display: none; }
 }
 
 .lookbook-page .sh-credits { margin-top: 48px; max-width: 760px; }
+.credits .film-row { color: var(--ink); text-transform: uppercase; letter-spacing: .16em; font-size: 11px; }
+.credits .film-row a, .credits dt.film-row a { color: var(--ink); }
+.credits dt.film-row ~ dt.cred-gap:not(.cred-head), .credits dt.film-row ~ dt.cred-gap:not(.cred-head) + dd { margin-top: 34px; }
 .credits .cred-head { grid-column: 1 / -1; color: var(--ink); margin-bottom: 4px; }
 .sh-credits .cred-head { margin-top: 0; }
 
