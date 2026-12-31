@@ -52,7 +52,7 @@
     const me = all.find((a) => slug(a.route) === slug(can.href));
     if (!me) return [];
     const text = (a) => (a.title + " " + ((a.paras && a.paras.en) || []).join(" ")), mine = text(me);
-    const name = (a) => (a.designer || (/^\* [^-:]*?: (.+)$/.exec(a.title) || [])[1] || (a.cat === "photography" ? a.title.replace(/^\* /, "") : "")).replace(/,.*$/, "");
+    const name = (a) => (a.designer || a.who || (/^\* [^-:]*?: (.+)$/.exec(a.title) || [])[1] || (a.cat === "photography" ? a.title.replace(/^\* /, "") : "")).replace(/,.*$/, "");
     const names = (t, a) => { const n = name(a); return n.length > 5 && t.includes(n); };
     const gap = (a) => !me.years || !a.years ? 99 : Math.max(0, a.years[0] - me.years[1], me.years[0] - a.years[1]);
     const list = all.filter((a) => a !== me && a.date <= today).map((a) => {
