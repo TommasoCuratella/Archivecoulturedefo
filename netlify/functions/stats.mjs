@@ -24,6 +24,28 @@ export default async (req) => {
   try { given = atob(auth.replace(/^Basic\s+/i, "")).split(":").slice(1).join(":"); } catch (e) {}
   if (!auth || !same(given, pass)) return askPassword();
 
+  // the page is sent in two pieces: first the title and "Loading", at once, then the numbers when they are ready.
+  // It can never stay white: if the numbers do not arrive, it says so.
+  const enc = new TextEncoder();
+  const HEAD = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Stats — Archive Coulture</title>
+<link rel="stylesheet" href="/assets/stats.css"></head><body>
+<main id="st" aria-busy="true"><p class="lede">* Loading the numbers</p></main>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+`;
+  const FAIL = `<script>document.getElementById("st").innerHTML='<p class="lede">* The numbers did not arrive. <a href="">Try again</a></p>'</script></body></html>`;
+  const stream = new ReadableStream({ async start(c) {
+    c.enqueue(enc.encode(HEAD + " ".repeat(1024)));
+    try {
+      const D = await numbers(req);
+      c.enqueue(enc.encode(`<script>window.STATS=${JSON.stringify(D).replace(/</g, "\\u003c")};</script><script src="/assets/stats.js"></script></body></html>`));
+    } catch (e) { console.error(e); c.enqueue(enc.encode(FAIL)); }
+    c.close();
+  } });
+  return new Response(stream, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
+};
+
+async function numbers(req) {
   const url = new URL(req.url);
   const days = [7, 30, 90, 365].includes(+url.searchParams.get("days")) ? +url.searchParams.get("days") : 30;
   const store = getStore("visits");
@@ -36,7 +58,7 @@ export default async (req) => {
   const list = [];
   for (let i = 0; i < span; i++) list.push(new Date(today.getTime() - i * 864e5).toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" }));
   const all = [];
-  for (let i = 0; i < list.length; i += 20) all.push(...await Promise.all(list.slice(i, i + 20).map(keysOf)));   // 20 days at a time
+  for (let i = 0; i < list.length; i += 40) all.push(...await Promise.all(list.slice(i, i + 40).map(keysOf)));   // 40 days at a time
   list.forEach((day, i) => {
     const blobs = all[i];
     if (i >= days) {                                              // previous period: totals only
@@ -75,14 +97,7 @@ export default async (req) => {
     for (const b of blobs) { const k = b.key.split("/"); let p = k[1]; try { p = decodeURIComponent(p); } catch (e) {} if (p.length > 1) p = p.replace(/\/$/, ""); (D.reads[p] || (D.reads[p] = [])).push([+k[2], +k[3]]); }
   if (span > days) D.prev = { v: pv, a: pa };
   D.names = NAMES;
-  const json = JSON.stringify(D).replace(/</g, "\\u003c");
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><title>Stats — Archive Coulture</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/stats.css"></head><body>
-<main id="st" aria-busy="true"></main>
-<script>window.STATS=${json};</script><script src="/assets/stats.js"></script></body></html>`;
-  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
-};
+  return D;
+}
 
 export const config = { path: "/stats" };

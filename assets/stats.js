@@ -18,14 +18,18 @@
   const cap = (w) => w.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* never a white page: a list that does not arrive in 5 seconds is left out, and an error is written on the page */
+  const get = (f) => fetch(f, { signal: AbortSignal.timeout ? AbortSignal.timeout(5000) : undefined });
+  addEventListener("unhandledrejection", (e) => { if (root.hasAttribute("aria-busy")) root.innerHTML = '<p class="lede">* Something went wrong: ' + esc(e.reason && e.reason.message || e.reason) + '. <a href="">Try again</a></p>'; });
+
   /* titles and pictures come from the site itself */
   let arch = [];
-  try { arch = await (await fetch("assets/archive.json", { cache: "force-cache" })).json(); } catch (e) {}
+  try { arch = await (await get("/assets/archive.json")).json(); } catch (e) {}
   const byRoute = {}; arch.forEach((a) => { byRoute["/" + a.route.replace(/^\//, "").replace(/\.html$/, "")] = a; });
   /* biographies and runways: name and picture come from their list pages */
   const bio = {};
   await Promise.all(["designers.html", "photographers.html", "runways.html"].map(async (f) => { try {
-    new DOMParser().parseFromString(await (await fetch(f, { cache: "force-cache" })).text(), "text/html").querySelectorAll("a[href][data-peek]").forEach((a) => {
+    new DOMParser().parseFromString(await (await get("/" + f)).text(), "text/html").querySelectorAll("a[href][data-peek]").forEach((a) => {
       const r = "/" + a.getAttribute("href").replace(/^\//, "").replace(/\.html$/, "").split(/[?#]/)[0];
       const im = a.querySelector("img.row-thumb"); bio[r] = (im && im.getAttribute("src")) || a.dataset.peek; });
   } catch (e) {} }));
