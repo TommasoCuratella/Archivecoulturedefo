@@ -15,7 +15,7 @@
   const dshort = (d) => d.slice(8, 10) + "." + d.slice(5, 7);
   const wdOf = (d) => (new Date(d + "T12:00:00Z").getUTCDay() + 6) % 7;
   const dlong = (d) => WDL[wdOf(d)] + " " + dshort(d);
-  const cap = (w) => w.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  const cap = (w) => String(w || "").replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* never a white page: a list that does not arrive in 5 seconds is left out, and an error is written on the page */
@@ -40,8 +40,8 @@
   const page = (p) => {
     const a = byRoute[p];
     if (a) return { title: a.title.replace(/^\*\s*/, ""), kind: kinds[p.split("/")[1]] || "Article", img: a.imgs && a.imgs[0] && (a.imgs[0].t || a.imgs[0].src) };
-    if (p === "/") return { title: "Home", kind: "Page" };
-    const parts = p.split("/").filter(Boolean);
+    const parts = String(p || "/").split("/").filter(Boolean);
+    if (!parts.length) return { title: "Home", kind: "Page" };      // "/", but also an address written "" or "//"
     if (parts.length === 1) return { title: cap(parts[0]), kind: "Page" };
     return { title: parts.slice(1).map(cap).join(" — "), kind: kinds[parts[0]] || cap(parts[0]), img: bio[p] || bio["/" + parts.slice(0, 2).join("/").replace(/-(interview|portfolio|projects|gallery)$/, "")] };
   };

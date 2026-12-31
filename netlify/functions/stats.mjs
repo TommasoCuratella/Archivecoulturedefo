@@ -94,7 +94,7 @@ async function numbers(req) {
   D.reads = {};
   const rs = getStore("reads");
   for (let i = 0; i < days; i += 20) for (const { blobs } of await Promise.all(list.slice(i, Math.min(i + 20, days)).map((day) => rs.list({ prefix: day + "/" }))))
-    for (const b of blobs) { const k = b.key.split("/"); let p = k[1]; try { p = decodeURIComponent(p); } catch (e) {} if (p.length > 1) p = p.replace(/\/$/, ""); (D.reads[p] || (D.reads[p] = [])).push([+k[2], +k[3]]); }
+    for (const b of blobs) { const k = b.key.split("/"); let p = k[1]; try { p = decodeURIComponent(p); } catch (e) {} p = ("/" + p).replace(/\/{2,}/g, "/"); if (p.length > 1) p = p.replace(/\/$/, ""); (D.reads[p] || (D.reads[p] = [])).push([+k[2], +k[3]]); }
   if (span > days) D.prev = { v: pv, a: pa };
   D.names = NAMES;
   return D;
