@@ -1148,6 +1148,8 @@ body:has(.next) main.article > .art-meta { padding-bottom: 0; }
 #rows .row .t, .rows-ast .row .t { padding-left: 1.52em; text-indent: -1.52em; }
 .film-row a { display: inline-block; padding-left: 1.52em; text-indent: -1.52em; }
 a.ast { display: inline-block; padding-left: 1.28em; text-indent: -1.28em; }
+/* titles that open with a quotation mark: the mark sits exactly on the edge of the lines below (in the font it stands a little to the right) */
+.oq { position: relative; left: -.14em; }
 /* on phones the category sits under the title: same left edge as its first letter, always at the same distance */
 @media (max-width: 759px) {
   #rows .row a, .rows-ast .row a { grid-template-rows: auto 1fr; }
