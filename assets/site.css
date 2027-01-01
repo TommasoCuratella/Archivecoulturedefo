@@ -1019,6 +1019,8 @@ body:has(main.article:not(.about) .art-meta.in-col) .foot { display: none; }
 .article.longread { display: block; }
 .longread .lr-head, .longread .lr-body { max-width: 720px; margin: 0 auto; padding-left: var(--gut); padding-right: var(--gut); box-sizing: content-box; }
 .longread .lr-head { padding-top: var(--top); padding-bottom: 8px; }
+.longread .lr-head .art-title { --fs-title: 18px; font-size: 18px; }   /* the wide page makes the usual size look smaller */
+@media (max-width: 700px) { .longread .lr-head .art-title { --fs-title: 16px; font-size: 16px; } }
 .longread .lr-body { padding-bottom: 40px; }
 .lr-photos { margin: 1.8em 0 0.6em; display: flex; flex-direction: column; gap: 10px; }
 .lr-row { display: flex; gap: 10px; align-items: flex-start; }   /* photos of one row share the same height, nothing cropped */
@@ -1034,7 +1036,9 @@ main.article.longread > .art-meta { max-width: 720px; margin: 0 auto; padding: 0
 .lr-ph figcaption { margin-top: 6px; font-size: 10px; line-height: 1.5; letter-spacing: .04em; color: var(--muted); }
 .lr-ph figcaption { overflow-wrap: anywhere; }
 .lr-row .lr-ph { min-width: 0; }
-.lr-wide .lr-photos { margin: 2.4em 0 1em; gap: 26px; }
+.lr-wide .lr-photos { margin: 36px 0; gap: 26px; }   /* the same distance above and below every photo */
+.lr-wide .story .lr-photos + .sec-head { margin-top: 36px; }
+.lr-wide .story .lr-photos + p { margin-top: 0; }
 .lr-wide .lr-row { gap: 12px; }
 .lr-ph.out, .lr-row.out { width: min(1120px, calc(100vw - 2 * var(--gut))); position: relative; left: 50%; transform: translateX(-50%); }
 .lr-ph.out, .lr-row.out.n2 { width: min(880px, calc(100vw - 2 * var(--gut))); }   /* a single wide photo or a pair: wider than the text, not the full row */
