@@ -24,6 +24,10 @@
   [headers.values]
     Cache-Control = "public, max-age=86400"
 [[headers]]
+  for = "/images/maison-martin-margiela-ss-1990/runway.mp4"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+[[headers]]
   for = "/images/mina-calori-the-soaring-of-the-simorgh-2026/film.mp4"
   [headers.values]
     Cache-Control = "public, max-age=86400"
